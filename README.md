@@ -125,6 +125,10 @@ The fork's LED patterns:
 
 **USB and Bluetooth IDs** are ECK's own on every board: `CAFE:4010` HHKB, `CAFE:4011` R3S, `CAFE:4012` JIS, over USB and in the nRF52's Bluetooth PnP ID. The tools find keyboards by product string (USB) or by the `CAFE` vendor ID (Bluetooth). Globe sends AC Next Keyboard Layout Select (`0x29D`), which macOS takes as its Globe key; macOS ignores Globe + arrow keys from it.
 
+**Mac users:** with ECK's IDs macOS treats the keyboard as a third-party keyboard, so some Apple-keyboard behaviour (such as Globe + arrow keys) is missing. If you need it, you can look into using Apple's USB and Bluetooth vendor and product IDs yourself as a special case, in your own build and at your own risk; this fork doesn't ship them or give their values.
+
+**Tested only on the owner's keyboard:** the mouse fork was developed and tested on one keyboard, the owner's `PD-KB800WS`, with a Mac, over USB and Bluetooth (up to claude.137). claude.138, the first release with ECK's own IDs, has not yet been run on a keyboard. No other keyboard or model has run the fork; the **Tested** entries in the table at the top are upstream ECK's.
+
 **Firmware updates need the chord** on the keyboard first (Fn + Ctrl + U, two orange blinks), over USB too: [updates](docs/hybrid-update.md#2-updating-eck).
 
 ### Bluetooth updates in this fork
