@@ -211,6 +211,9 @@ target_sources(${TARGET_NAME} PRIVATE
     "${STM32_ROOT}/keys/hold_tap.c"
     "${STM32_ROOT}/keys/oneshot.c"
     "${STM32_ROOT}/keys/macros.c"
+    "${STM32_ROOT}/keys/mousekey.c"
+    "${STM32_ROOT}/keys/turbo.c"
+    "${STM32_ROOT}/keys/repeat.c"
     # FreeRTOS kernel and port
     "${FREERTOS_DIR}/list.c"
     "${FREERTOS_DIR}/queue.c"

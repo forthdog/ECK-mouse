@@ -65,4 +65,6 @@ void usb_notify_task(void); /* wake the USB task */
 }
 #endif
 
+#include "usb_fork.h" /* mouse fork: mouse report */
+
 #endif /* __APP_USB_HID_H */

@@ -41,6 +41,8 @@ BANK1, BANK2, SECTION = 0x08000000, 0x08010000, 0x10000
 EEPROM, EEPROM_SIZE = 0x08080000, 0x1800
 TAG_VALID, TAG_CRC = 0x08080360, 0x08080370
 DFU_ID = "0483:df11"
+# Bluetooth vendor ID (nRF52 PnP ID): ECK's test ID
+ECK_BT_VIDS = (0xCAFE,)
 NRF_MD5, NRF_IMAGE, NRF_SIZE = 0x10010, 0x10020, 0x35000  # in a .hfb
 NRF_BASE, NRF_APP = 0x1000, 0x26000
 VIA_SET, VIA_GET, NRF_UPDATE_ID = 0x07, 0x08, 30
@@ -247,7 +249,7 @@ class BleUpdate:
 
     def __init__(self, quiet=False):
         hid = hid_module()
-        devs = [d for d in hid.enumerate(0xCAFE) if d.get("bus_type") == 2 and d["usage_page"] == 0xFF60]
+        devs = [d for d in hid.enumerate() if d["vendor_id"] in ECK_BT_VIDS and d.get("bus_type") == 2 and d["usage_page"] == 0xFF60]
         upd = [d for d in devs if d["usage"] == 0x62]
         raw = [d for d in devs if d["usage"] == 0x61]
         if not upd and not raw:
@@ -375,7 +377,7 @@ def nrf_update_ble(path, force=False):
     end = time.monotonic() + 90
     gone = False
     while time.monotonic() < end:  # Bluetooth drops for the install, then reconnects
-        up = any(d.get("bus_type") == 2 for d in hid.enumerate(0xCAFE))
+        up = any(d.get("bus_type") == 2 and d["vendor_id"] in ECK_BT_VIDS for d in hid.enumerate())
         if not up:
             gone = True
         elif gone:

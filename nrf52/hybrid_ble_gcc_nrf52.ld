@@ -1,6 +1,7 @@
 /* Linker script to configure memory regions (from nRF5 SDK 17.1.1 ble_app_hids_keyboard).
  * FLASH: 64 KB app slot of the update container. RAM: after S132 v7.2.0; MTU 247, data length 251
- * and three HID services need more than the old 0x20002250; 0x20003800 leaves margin (no RTT to read the exact need). */
+ * and three HID services need more than the old 0x20002250; 0x20003800 leaves margin (no RTT to read the exact need).
+ * Mouse fork: + 0x100 for NRF_SDH_BLE_GATTS_ATTR_TAB_SIZE 2816 (upstream 2560). */
 
 SEARCH_DIR(.)
 GROUP(-lgcc -lc -lnosys)
@@ -8,7 +9,7 @@ GROUP(-lgcc -lc -lnosys)
 MEMORY
 {
   FLASH (rx) : ORIGIN = 0x26000, LENGTH = 0x10000
-  RAM (rwx) :  ORIGIN = 0x20003800, LENGTH = 0xc800
+  RAM (rwx) :  ORIGIN = 0x20003900, LENGTH = 0xc700
 }
 
 SECTIONS

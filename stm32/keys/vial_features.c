@@ -399,11 +399,12 @@ uint32_t vial_grave_escape(void) { return grave_escape(); }
 
 uint8_t vial_caps_word_mods(uint8_t kc) { return caps_word_shift(kc) ? MOD_LSHIFT : 0; }
 
+// Keys Repeat never repeats (mouse keys too: a repeated click or nudge would surprise)
 static bool is_modifier_or_layer(uint32_t k) {
     uint32_t kind = k & 0xFF000000;
     return (k >= 0xE0 && k <= 0xE7) || (k >= L_0 && k <= L_15) || kind == KIND_MO || kind == KIND_TG ||
-           kind == KIND_TO || kind == KIND_DF || kind == KIND_OS || k == K_REPEAT || k == K_ALT_REPEAT || k == 0 ||
-           k == K_NULL;
+           kind == KIND_TO || kind == KIND_DF || kind == KIND_OS || kind == KIND_MOUSE || k == K_REPEAT ||
+           k == K_ALT_REPEAT || k == 0 || k == K_NULL;
 }
 
 static int td_index(uint32_t key) {

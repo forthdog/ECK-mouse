@@ -55,6 +55,9 @@ const uint32_t keymap[][NUM_KEYS] = {
  * Row 2 (13): LCtrl, A, S, D, F, G, H, J, K, L, ;, ', Enter
  * Row 3 (13): LShift, Z, X, C, V, B, N, M, ,, ., /, RShift, MO(HHKB)
  * Row 4 (5):  LAlt, LGui, Space, RGui, RAlt
+ * Mouse fork (owner, 2026-12-21): the owner's keymap is the default. Space is SpaceFn (tap Space, hold
+ * Fn), right Alt is Globe (right Alt outside Mac mode), and the Fn layer holds the mouse keys, mouse
+ * lock on/off (G, B), key turbo (Y), jiggle (]) and media on Z X C V (docs/mouse-layout.svg).
  */
 const uint32_t keymap[][NUM_KEYS] = {
     // -------------------------------------------------------------------------
@@ -65,7 +68,7 @@ const uint32_t keymap[][NUM_KEYS] = {
         K_TAB,  K_Q,    K_W,    K_E,    K_R,    K_T,    K_Y,    K_U,    K_I,    K_O,    K_P,    K_LBRC, K_RBRC, K_BSPC,
         K_LCTL, K_A,    K_S,    K_D,    K_F,    K_G,    K_H,    K_J,    K_K,    K_L,    K_SCLN, K_QUOT, K_ENT,
         K_LSFT, K_Z,    K_X,    K_C,    K_V,    K_B,    K_N,    K_M,    K_COMM, K_DOT,  K_SLSH, K_RSFT, MO(HHKB),
-                K_LALT, K_LGUI,                 K_SPC,                  K_RGUI, K_RALT
+                K_LALT, K_LGUI,                 HT(HHKB, K_SPC),        K_RGUI, K_GLOBE
     },
 
     // -------------------------------------------------------------------------
@@ -73,9 +76,9 @@ const uint32_t keymap[][NUM_KEYS] = {
     // -------------------------------------------------------------------------
     [HHKB] = {
         K_POWER, K_F1,   K_F2,   K_F3,   K_F4,   K_F5,   K_F6,   K_F7,   K_F8,   K_F9,   K_F10,  K_F11,  K_F12,  K_INS,  K_DEL,
-        K_CAPS, ___,    ___,    ___,    ___,    ___,    ___,    ___,    K_PSCR, K_SLCK, K_PAUS, K_UP,   ___,    K_BSPC,
-        ___,    K_VOLU, K_VOLD, K_MUTE, ___,    ___,    K_PAST, K_PSLS, K_HOME, K_PGUP, K_LEFT, K_RGHT, K_PENT,
-        ___,    ___,    ___,    ___,    ___,    ___,    K_PPLS, K_PMNS, K_END,  K_PGDN, K_DOWN, ___,    ___,
+        K_CAPS, K_MS_WH_LEFT, K_MS_WH_UP, K_MS_UP, K_MS_WH_DOWN, K_MS_WH_RIGHT, K_KEY_TURBO, K_MS_BTN3, K_PSCR, K_SLCK, K_PAUS, K_UP, K_MOUSE_JIGGLE, K_BSPC,
+        ___,    K_MS_ACCEL0, K_MS_LEFT, K_MS_DOWN, K_MS_RIGHT, K_MOUSE_LOCK_ON, K_MS_BTN2, K_MS_BTN1, K_HOME, K_PGUP, K_LEFT, K_RGHT, K_PENT,
+        ___,    K_VOLD, K_VOLU, K_MUTE, K_EJCT, K_MOUSE_LOCK_OFF, K_MS_BTN4, K_MS_BTN5, K_END, K_PGDN, K_DOWN, ___,    ___,
                 ___,    ___,                    ___,                    ___,    ___
     },
     // -------------------------------------------------------------------------
@@ -86,7 +89,7 @@ const uint32_t keymap[][NUM_KEYS] = {
         K_TAB,  K_Q,    K_W,    K_E,    K_R,    K_T,    K_Y,    K_U,    K_I,    K_O,    K_P,    K_LBRC, K_RBRC, K_BSPC,
         K_LCTL, K_A,    K_S,    K_D,    K_F,    K_G,    K_H,    K_J,    K_K,    K_L,    K_SCLN, K_QUOT, K_ENT,
         K_LSFT, K_Z,    K_X,    K_C,    K_V,    K_B,    K_N,    K_M,    K_COMM, K_DOT,  K_SLSH, K_RSFT, MO(HHKB_2),
-                K_LALT, K_LGUI,                 K_SPC,                  K_RGUI, K_RALT
+                K_LALT, K_LGUI,                 HT(HHKB_2, K_SPC),        K_RGUI, K_GLOBE
     },
 
     // -------------------------------------------------------------------------
@@ -94,9 +97,9 @@ const uint32_t keymap[][NUM_KEYS] = {
     // -------------------------------------------------------------------------
     [HHKB_2] = {
         K_POWER, K_F1,   K_F2,   K_F3,   K_F4,   K_F5,   K_F6,   K_F7,   K_F8,   K_F9,   K_F10,  K_F11,  K_F12,  K_INS,  K_DEL,
-        K_CAPS, ___,    ___,    ___,    ___,    ___,    ___,    ___,    K_PSCR, K_SLCK, K_PAUS, K_UP,   ___,    K_BSPC,
-        ___,    K_VOLU, K_VOLD, K_MUTE, ___,    ___,    K_PAST, K_PSLS, K_HOME, K_PGUP, K_LEFT, K_RGHT, K_PENT,
-        ___,    ___,    ___,    ___,    ___,    ___,    K_PPLS, K_PMNS, K_END,  K_PGDN, K_DOWN, ___,    ___,
+        K_CAPS, K_MS_WH_LEFT, K_MS_WH_UP, K_MS_UP, K_MS_WH_DOWN, K_MS_WH_RIGHT, K_KEY_TURBO, K_MS_BTN3, K_PSCR, K_SLCK, K_PAUS, K_UP, K_MOUSE_JIGGLE, K_BSPC,
+        ___,    K_MS_ACCEL0, K_MS_LEFT, K_MS_DOWN, K_MS_RIGHT, K_MOUSE_LOCK_ON, K_MS_BTN2, K_MS_BTN1, K_HOME, K_PGUP, K_LEFT, K_RGHT, K_PENT,
+        ___,    K_VOLD, K_VOLU, K_MUTE, K_EJCT, K_MOUSE_LOCK_OFF, K_MS_BTN4, K_MS_BTN5, K_END, K_PGDN, K_DOWN, ___,    ___,
                 ___,    ___,                    ___,                    ___,    ___
     }
 };

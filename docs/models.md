@@ -13,7 +13,7 @@
 
 The flashers (`tools/hhkb_flasher.py`, `web/`) accept only these model numbers unless the model check is skipped. Both refuse to write a Hybrid image for the other layout (ANSI or JIS), checked from the running keyboard or, in ST's DFU loader, from the ECK image in Bank 2. An `N` suffix means blank keycaps, `S` Type-S switches, `SC`/`SC1` special editions; colour, legends and switches don't change the electronics.
 
-- **Hybrid:** tested on the PD-KB800BS. PFU ships one firmware (`HHKB800_FW_A048.hfb`, model `AHUX01`) for every ANSI HYBRID, so they share the board; aroum/dmk reports its Hybrid build running across the family (2026-11-22).
+- **Hybrid:** tested on the PD-KB800BS (upstream); the mouse fork runs on the owner's PD-KB800WS (Type-S, white). PFU ships one firmware (`HHKB800_FW_A048.hfb`, model `AHUX01`) for every ANSI HYBRID, so they share the board; aroum/dmk reports its Hybrid build running across the family (2026-11-22).
 - **Classic and Type-S:** same STM32 code without the Bluetooth parts, and the same pins, matrix and dual-bank layout as the Hybrid. The Classic port comes from [aroum/dmk](https://github.com/aroum/dmk); this project has not run it on a Classic.
 
 ## JIS

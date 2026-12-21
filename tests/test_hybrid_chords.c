@@ -16,7 +16,11 @@ int main(void) {
     assert(keymap[0][POS_CTRL] == K_LCTL && keymap[0][POS_DEL] == K_BSPC);
     for (int l = 1; l <= 3; l += 2) {
         assert(keymap[l][POS_1] == K_F1 && keymap[l][POS_4] == K_F4 && keymap[l][POS_0] == K_F10);
+#ifdef HHKB_JIS
         assert(keymap[l][POS_Q] == K_TRNS && keymap[l][POS_X] == K_TRNS && keymap[l][POS_Z] == K_TRNS);
+#else   /* mouse fork (ANSI): Fn + Q, X, Z hold wheel left, Vol+ and Vol-; the chords need Ctrl too */
+        assert(keymap[l][POS_Q] == K_MS_WH_LEFT && keymap[l][POS_X] == K_VOLU && keymap[l][POS_Z] == K_VOLD);
+#endif
     }
     assert(keymap[0][POS_Q] == K_Q && keymap[0][POS_X] == K_X && keymap[0][POS_Z] == K_Z);
     assert(keymap[0][POS_W] == K_W && keymap[0][POS_M] == K_M);

@@ -108,8 +108,12 @@ typedef struct {
     uint32_t idle_ms;  /* since the last key press */
     uint32_t pairing_ms;
     uint32_t standby_ms;
+    bool unlinked;        /* mouse fork: no Bluetooth link (hybrid_power_logic_fork.h) */
+    uint32_t unlinked_ms; /* mouse fork: since pwr_unlinked_since */
 } pwr_auto_t;
 
 bool pwr_auto_off_due(const pwr_auto_t *a);
+
+#include "hybrid_power_logic_fork.h" /* mouse fork */
 
 #endif

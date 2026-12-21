@@ -16,6 +16,8 @@ uint8_t eck_get_chord_key(void) { return chord_key; }
 static int via_toggles;
 void via_mode_toggle(void) { via_toggles++; }
 #endif
+static bool mouse_locked;
+bool mousekey_locked(void) { return mouse_locked; }
 #include "dip_modes.c"
 
 #define FN (1U | (1U << 1))
@@ -55,6 +57,26 @@ int main(void) {
     boot(SW(1) | SW(2)); // both ON is treated as HHK
     state = FN;
     assert(map(POS_RGUI, K_RGUI) == K_STOP_KB);
+
+    // Globe: Globe in Mac mode, right Alt in Win and HHK mode, any position, Fn or not;
+    // Fn+Ctrl+W switches it with the mode.
+    boot(0);
+    assert(map(POS_RALT, K_GLOBE) == K_RALT);
+    boot(SW(1) | SW(2));
+    assert(map(POS_RALT, K_GLOBE) == K_RALT);
+    boot(SW(2));
+    state = FN;
+    assert(map(POS_RALT, K_GLOBE) == K_GLOBE);
+    boot(SW(1));
+    assert(map(POS_RALT, K_GLOBE) == K_RALT && map(POS_F, K_GLOBE) == K_RALT);
+    state = FN;
+    assert(map(POS_RALT, K_GLOBE) == K_RALT);
+    key(POS_FN, true);
+    key(POS_CTRL, true);
+    assert(key(POS_W, true) && key(POS_W, false) && s_mode == MODE_MAC);
+    assert(map(POS_RALT, K_GLOBE) == K_GLOBE);
+    key(POS_CTRL, false);
+    key(POS_FN, false);
 
     // SW4: left ◇ is Fn for the selected system; SW5 swaps Alt and ◇ on both sides.
     boot(SW(4));
@@ -106,6 +128,15 @@ int main(void) {
     assert(hhkb_fn_held() && key(POS_W, true) && key(POS_W, false) && s_mode == MODE_MAC);
     key(POS_CTRL, false);
     key(POS_LGUI, false);
+    // Mouse lock: Fn+Ctrl chords still work and are swallowed, press and release.
+    boot(0);
+    key(POS_FN, true);
+    key(POS_CTRL, true);
+    mouse_locked = true;
+    assert(key(POS_W, true) && key(POS_W, false) && s_mode == MODE_MAC);
+    mouse_locked = false;
+    key(POS_CTRL, false);
+    key(POS_FN, false);
     // Chord key Alt (VIA setting): the chords take the left Alt, Ctrl is an ordinary key.
     chord_key = 1;
     boot(0);
@@ -154,6 +185,9 @@ int main(void) {
     assert(!key(POS_V, true) && !key(POS_V, false) && via_toggles == 0);
     key(POS_CTRL, true);
     assert(key(POS_V, true) && key(POS_V, false) && via_toggles == 1);
+    mouse_locked = true; /* locked too */
+    assert(key(POS_V, true) && key(POS_V, false) && via_toggles == 2);
+    mouse_locked = false;
     key(POS_CTRL, false);
     key(POS_FN, false);
 #endif

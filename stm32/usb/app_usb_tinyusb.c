@@ -20,6 +20,7 @@ typedef struct {
     uint8_t report_id;
     USB_HID_KeyboardReport_TypeDef keyboard;
     uint16_t consumer;
+    USB_HID_MouseReport_TypeDef mouse; /* report_id 3 */
 } queued_key_report_t;
 static StaticQueue_t s_keyboard_queue_control;
 static uint8_t s_keyboard_queue_storage[KEYBOARD_REPORT_QUEUE_LENGTH * sizeof(queued_key_report_t)];
@@ -28,6 +29,7 @@ static QueueHandle_t s_keyboard_queue;
  * pressed while reports went to Bluetooth never appear on (and stick on) the USB host. */
 static USB_HID_KeyboardReport_TypeDef s_usb_keyboard = {.ReportID = 1};
 static uint16_t s_usb_consumer;
+static uint8_t s_usb_mouse_buttons; /* movement is never resent */
 /* The host stopped taking reports while the queue was full: merge instead of waiting. */
 static volatile bool s_usb_stalled;
 #define USB_QUEUE_WAIT_MS 20U
@@ -43,8 +45,10 @@ void USB_HID_ResyncKeyboard(void) {
     xQueueReset(s_keyboard_queue);
     queued_key_report_t keyboard = {.report_id = 1, .keyboard = s_usb_keyboard};
     queued_key_report_t consumer = {.report_id = 2, .consumer = s_usb_consumer};
+    queued_key_report_t mouse = {.report_id = 3, .mouse = {.Buttons = s_usb_mouse_buttons}};
     xQueueSend(s_keyboard_queue, &keyboard, 0);
     xQueueSend(s_keyboard_queue, &consumer, 0);
+    xQueueSend(s_keyboard_queue, &mouse, 0);
     taskEXIT_CRITICAL();
 }
 
@@ -54,7 +58,8 @@ static void usb_keyboard_flush(void) {
         xQueuePeek(s_keyboard_queue, &report, 0) != pdTRUE) return;
     bool sent = report.report_id == 1
         ? tud_hid_keyboard_report(1, report.keyboard.Modifier, report.keyboard.Keycodes)
-        : tud_hid_report(2, &report.consumer, sizeof(report.consumer));
+        : report.report_id == 3 ? tud_hid_report(3, &report.mouse, sizeof(report.mouse))
+                                : tud_hid_report(2, &report.consumer, sizeof(report.consumer));
     if (sent) {
         xQueueReceive(s_keyboard_queue, &report, 0);
         s_usb_stalled = false;
@@ -64,6 +69,7 @@ static void usb_keyboard_flush(void) {
 static bool usb_enqueue_key_report(const queued_key_report_t *report) {
     taskENTER_CRITICAL();
     if (report->report_id == 1) s_usb_keyboard = report->keyboard;
+    else if (report->report_id == 3) s_usb_mouse_buttons = report->mouse.Buttons;
     else s_usb_consumer = report->consumer;
     taskEXIT_CRITICAL();
     if (tud_suspended()) {
@@ -88,7 +94,7 @@ static bool usb_enqueue_key_report(const queued_key_report_t *report) {
             return true;
         }
         if (s_usb_stalled || (TickType_t)(xTaskGetTickCount() - start) >= pdMS_TO_TICKS(USB_QUEUE_WAIT_MS)) {
-            /* Reports carry the whole state: keep only the newest keyboard and consumer report. */
+            /* Reports carry the whole state (mouse: buttons; movement is dropped): keep the newest. */
             s_usb_stalled = true;
             USB_HID_ResyncKeyboard();
             if (s_usb_task_handle) xTaskNotifyGive(s_usb_task_handle);
@@ -219,3 +225,5 @@ bool USB_HID_SendConsumerReport(uint16_t usage) {
     queued_key_report_t queued = {.report_id = 2, .consumer = usage};
     return usb_enqueue_key_report(&queued);
 }
+
+#include "app_usb_tinyusb_fork.inc" /* mouse fork: mouse reports */

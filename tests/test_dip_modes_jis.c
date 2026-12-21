@@ -11,6 +11,8 @@ int16_t keyboard_get_flat_key_index(uint8_t row, uint8_t col) { return (int16_t)
 uint8_t dip_switch_read(void) { return dips; }
 static int last_blinks;
 void indicators_blink(uint8_t count) { last_blinks = count; }
+static bool mouse_locked;
+bool mousekey_locked(void) { return mouse_locked; }
 static uint8_t chord_key; /* VIA setting: 0 Ctrl, 1 Alt */
 uint8_t eck_get_chord_key(void) { return chord_key; }
 #include "dip_modes.c"
@@ -38,6 +40,10 @@ int main(void) {
     assert(map(POS_HANKAKU, K_GRAV) == K_CAPS && map(POS_MUHENKAN, K_INT5) == K_LANG2);
     assert(map(POS_HENKAN, K_INT4) == K_LANG1 && map(POS_KANA, K_INT2) == K_RGUI);
     assert(map(POS_KANA, K_SPC) == K_SPC && map(POS_DEL, K_BSPC) == K_BSPC);
+    assert(map(POS_RALT, K_GLOBE) == K_GLOBE); // Globe: Globe in Mac mode
+    boot(0);
+    assert(map(POS_RALT, K_GLOBE) == K_RALT); // right Alt in Win mode
+    boot(SW(1));
 
     // SW2: Control is 英数, the left Fn is Ctrl (also for the chords); the right Fn stays Fn.
     boot(SW(2));

@@ -91,6 +91,8 @@ void keyboard_init(void) {
     keyboard_platform_init();
 }
 
+#include "keyboard_fork.inc" /* mouse fork: mouse lock, jiggle, key turbo, Globe */
+
 // Layer 2 in System 2: part of the base, with the default layer (indicators_system.c sets it)
 static uint16_t system_layer(void) {
     return eck_get_system() ? (uint16_t)(1U << 2) : 0U;
@@ -107,6 +109,7 @@ static bool process_system_key(uint32_t key, bool pressed) {
         }
         return true;
     }
+    if (fork_system_key(key, pressed)) return true; /* mouse fork: mouse lock, jiggle, Globe */
     return false;
 }
 
@@ -197,6 +200,11 @@ static void process_matrix_action(uint8_t row, uint8_t col, uint32_t key, bool p
         return;
     }
 
+    // 7b. Mouse fork: mouse keys (cursor, buttons, wheel; repeats in keyboard_check)
+    if (mousekey_process(key, pressed, xTaskGetTickCount())) {
+        return;
+    }
+
     // 8. Consumer Media Keys
     if ((key & 0xFF000000) == KIND_CONSUMER) {
         uint16_t consumer_usage = (uint16_t)(key & 0xFFFF);
@@ -218,6 +226,7 @@ static void handle_press(uint8_t row, uint8_t col, bool batched) {
 
     // Resolve key from active layer stack
     uint32_t key = layers_lookup_key(row, col);
+    if (fork_press(row, col, &key)) return; /* mouse fork: turbo, mouse lock, Globe arrows */
 #ifdef VIAL_ENABLE
     key = vial_features_on_press(row, col, key);
 #endif
@@ -236,16 +245,18 @@ static void handle_press(uint8_t row, uint8_t col, bool batched) {
 
 static void handle_release(uint8_t row, uint8_t col, bool batched) {
     uint32_t key = pop_pressed_key(row, col);
+    fork_release_start(row, col, key); /* mouse fork */
 
     // Process action release
     process_matrix_action(row, col, key, false, batched);
+    fork_release_end(key); /* mouse fork */
 
     // Notify One-Shot subsystem of key release
     oneshot_on_key_release();
 }
 
 void keyboard_handle_press(uint8_t row, uint8_t col) {
-    handle_press(row, col, false);
+    fork_handle_press(row, col, false); /* mouse fork */
 }
 
 #ifdef VIAL_ENABLE
@@ -320,6 +331,7 @@ static BaseType_t receive_matrix_event(matrix_event_t *event, TickType_t wait) {
  */
 void keyboard_check(void) {
     TickType_t now = xTaskGetTickCount();
+    shortcut_pause(now); /* mouse fork */
 
     // 1. Process active timeouts and determine earliest wakeup deadline
     TickType_t next_deadline = portMAX_DELAY;
@@ -335,6 +347,7 @@ void keyboard_check(void) {
         next_deadline = r;
     if (macros_has_active() && (r = macros_check_timeouts(now)) < next_deadline)
         next_deadline = r;
+    next_deadline = fork_check_timeouts(now, next_deadline); /* mouse fork: mouse keys, key turbo */
 
     keyboard_platform_tick(now);
     if ((r = keyboard_platform_timeout()) < next_deadline) next_deadline = r;
@@ -359,9 +372,10 @@ void keyboard_check(void) {
 
             if (pressed) {
 #ifdef VIAL_ENABLE
-                if (vial_combo_on_press(row, col, xTaskGetTickCount())) continue;
+                if (!mousekey_locked() && !turbo_armed() && vial_combo_on_press(row, col, xTaskGetTickCount()))
+                    continue;
 #endif
-                handle_press(row, col, batched);
+                fork_handle_press(row, col, batched); /* mouse fork */
             } else {
 #ifdef VIAL_ENABLE
                 if (vial_combo_on_release(row, col)) continue;
@@ -370,6 +384,7 @@ void keyboard_check(void) {
             }
         } while (pdTRUE == receive_matrix_event(&matrix_event, 0));
         usb_flush_batched_keys();
+        shortcut_pause(xTaskGetTickCount()); /* a modifier just pressed: before the next press */
     }
 }
 

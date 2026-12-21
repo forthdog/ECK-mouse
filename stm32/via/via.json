@@ -12,6 +12,36 @@
       "name": "System 2",
       "title": "Select System 2",
       "shortName": "Sys 2"
+    },
+    {
+      "name": "Mouse Lock",
+      "title": "Mouse lock: only mouse keys and modifiers work; Esc or this key ends it",
+      "shortName": "MsLock"
+    },
+    {
+      "name": "Mouse Jiggle",
+      "title": "Mouse jiggle: after 30 s idle, moves the cursor 1 right and back; any other key ends it",
+      "shortName": "Jiggle"
+    },
+    {
+      "name": "Key Turbo",
+      "title": "Key turbo: then a key to repeat (rate: Fn+A speed); Esc stops it",
+      "shortName": "Turbo"
+    },
+    {
+      "name": "Globe",
+      "title": "Globe in Mac mode (right Alt in Win/HHK mode): tap switches input source; hold with E, F; while held, the Fn layer's arrows need no Fn",
+      "shortName": "Globe"
+    },
+    {
+      "name": "Mouse Lock On",
+      "title": "Mouse lock on: locks; already locked, shows the speed once (stays locked)",
+      "shortName": "MsLk On"
+    },
+    {
+      "name": "Mouse Lock Off",
+      "title": "Mouse lock off: unlocks; not locked, shows the unlock's blue anyway (sends nothing)",
+      "shortName": "MsLk Off"
     }
   ],
   "matrix": {

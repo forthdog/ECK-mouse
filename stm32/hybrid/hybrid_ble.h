@@ -16,6 +16,8 @@ bool hybrid_ble_power_off_done(void);
 uint8_t hybrid_ble_slot(void);
 /* True while key reports go to Bluetooth (no USB host, or Bluetooth selected). */
 bool hybrid_ble_transport_active(void);
+/* A host is connected and secured over Bluetooth (reports reach it) */
+bool hybrid_ble_connected(void);
 /* USB is the output and the host has suspended it. */
 bool hybrid_usb_asleep(void);
 /* Bluetooth status LED in the stock patterns (see hybrid_ble.c). */
@@ -32,5 +34,7 @@ void hybrid_ble_nrf_restart(uint32_t quiet_ms, bool recovery);
 uint8_t hybrid_ble_flags(void);
 /* The connection timing the host granted, as text for VIA, or "not connected". */
 void hybrid_ble_conn_str(char *out, size_t max);
+
+#include "hybrid_ble_fork.h" /* mouse fork: USB updates need the update chord */
 
 #endif

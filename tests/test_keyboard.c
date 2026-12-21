@@ -17,6 +17,13 @@ const size_t keymap_layers = 3;
 #include "layers.c"
 #include "keyboard.c"
 #include "vial_features.c"
+/* mouse fork: keyboard.c calls the mouse lock, jiggle and key turbo (their own tests cover them) */
+#include "mousekey.c"
+#include "turbo.c"
+#include "repeat.c"
+void usb_process_mouse(uint8_t buttons, int8_t x, int8_t y, int8_t wheel, int8_t pan) {
+    (void)buttons; (void)x; (void)y; (void)wheel; (void)pan;
+}
 
 via_storage_t via_storage;
 vial_data_t vial_data;

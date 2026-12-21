@@ -1,0 +1,300 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="938" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="28" font-size="17" font-weight="bold" fill="#222">LED Patterns: mouse fork (the Hybrid shows one colour at a time)</text>
+<text x="20" y="48" font-size="11" fill="#555">The stock patterns (pairing, batteries, updates): docs/led-patterns.svg</text>
+<text x="20" y="84" font-size="14" font-weight="bold" fill="#222">Mouse lock</text>
+<text x="464.0" y="84" font-size="10" fill="#888">0 s</text>
+<text x="530.6666666666666" y="84" font-size="10" fill="#888">1 s</text>
+<text x="597.3333333333334" y="84" font-size="10" fill="#888">2 s</text>
+<text x="664.0" y="84" font-size="10" fill="#888">3 s</text>
+<rect x="14" y="94" width="672" height="40" rx="3" fill="#f4f6f8"/>
+<text x="20" y="111" font-size="12" font-weight="bold" fill="#222">Locked</text>
+<text x="20" y="126" font-size="11" fill="#555">Lock on: orange 500 ms, 500 ms dark, then one 100 ms flash every 1.5 s</text>
+<rect x="470" y="112" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="106" width="33.3" height="16" rx="3" fill="#e8891c"/>
+<rect x="536.7" y="106" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="636.7" y="106" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<text x="20" y="151" font-size="12" font-weight="bold" fill="#222">Locked, slow speed</text>
+<text x="20" y="166" font-size="11" fill="#555">As locked, but two flashes every 1.5 s</text>
+<rect x="470" y="152" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="146" width="33.3" height="16" rx="3" fill="#e8891c"/>
+<rect x="536.7" y="146" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="550.0" y="146" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="636.7" y="146" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="650.0" y="146" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="14" y="174" width="672" height="40" rx="3" fill="#f4f6f8"/>
+<text x="20" y="191" font-size="12" font-weight="bold" fill="#222">Button latched</text>
+<text x="20" y="206" font-size="11" fill="#555">One 300 ms flash every second (slow or not)</text>
+<rect x="470" y="192" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="186" width="20.0" height="16" rx="3" fill="#e8891c"/>
+<rect x="536.7" y="186" width="20.0" height="16" rx="3" fill="#e8891c"/>
+<rect x="603.3" y="186" width="20.0" height="16" rx="3" fill="#e8891c"/>
+<text x="20" y="231" font-size="12" font-weight="bold" fill="#222">Auto click</text>
+<text x="20" y="246" font-size="11" fill="#555">Orange for the first 10 ms of each click (28 a second; slow: 10),</text>
+<text x="20" y="259" font-size="11" fill="#555">nothing else</text>
+<rect x="470" y="232" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="472.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="474.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="477.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="479.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="482.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="484.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="486.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="489.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="491.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="494.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="496.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="498.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="501.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="503.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="506.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="508.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="510.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="513.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="515.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="518.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="520.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="522.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="525.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="527.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="530.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="532.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="534.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="537.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="539.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="542.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="544.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="546.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="549.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="551.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="554.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="556.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="558.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="561.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="563.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="566.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="568.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="570.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="573.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="575.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="578.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="580.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="582.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="585.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="587.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="590.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="592.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="594.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="597.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="599.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="602.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="604.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="606.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="609.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="611.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="614.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="616.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="618.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="621.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="623.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="626.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="628.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="630.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="633.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="635.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="638.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="640.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="642.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="645.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="647.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="650.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="652.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="654.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="657.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="659.6" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="662.0" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="664.4" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="666.8" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="669.2" y="226" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="14" y="267" width="672" height="40" rx="3" fill="#f4f6f8"/>
+<text x="20" y="284" font-size="12" font-weight="bold" fill="#222">Key that does nothing</text>
+<text x="20" y="299" font-size="11" fill="#555">Orange while it is held, then 1 s without the periodic flash</text>
+<rect x="470" y="285" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="279" width="26.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="563.3" y="279" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<text x="20" y="324" font-size="12" font-weight="bold" fill="#222">Unlocked</text>
+<text x="20" y="339" font-size="11" fill="#555">Esc, Lock off or 15 min idle: blue 500 ms (Lock off while unlocked</text>
+<text x="20" y="352" font-size="11" fill="#555">shows it too)</text>
+<rect x="470" y="325" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="319" width="33.3" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="14" y="360" width="672" height="40" rx="3" fill="#f4f6f8"/>
+<text x="20" y="377" font-size="12" font-weight="bold" fill="#222">Latch or auto click ended</text>
+<text x="20" y="392" font-size="11" fill="#555">Delete while latched or clicking: two blue flashes, stays locked</text>
+<rect x="470" y="378" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="372" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="483.3" y="372" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<text x="20" y="417" font-size="12" font-weight="bold" fill="#222">Speed shown</text>
+<text x="20" y="432" font-size="11" fill="#555">Fn + A outside the lock, or Lock on while locked: one flash standard,</text>
+<text x="20" y="445" font-size="11" fill="#555">two slow (slow shown)</text>
+<rect x="470" y="418" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="412" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="483.3" y="412" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<text x="20" y="479" font-size="14" font-weight="bold" fill="#222">Key turbo and jiggle</text>
+<text x="464.0" y="479" font-size="10" fill="#888">0 s</text>
+<text x="530.6666666666666" y="479" font-size="10" fill="#888">1 s</text>
+<text x="597.3333333333334" y="479" font-size="10" fill="#888">2 s</text>
+<text x="664.0" y="479" font-size="10" fill="#888">3 s</text>
+<rect x="14" y="489" width="672" height="53" rx="3" fill="#f4f6f8"/>
+<text x="20" y="506" font-size="12" font-weight="bold" fill="#222">Turbo armed</text>
+<text x="20" y="521" font-size="11" fill="#555">After the turbo key: orange 100 ms on, 100 ms off until a key is</text>
+<text x="20" y="534" font-size="11" fill="#555">chosen</text>
+<rect x="470" y="507" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="483.3" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="496.7" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="510.0" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="523.3" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="536.7" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="550.0" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="563.3" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="576.7" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="590.0" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="603.3" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="616.7" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="630.0" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="643.3" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="656.7" y="501" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<text x="20" y="559" font-size="12" font-weight="bold" fill="#222">Turbo repeating</text>
+<text x="20" y="574" font-size="11" fill="#555">Orange for the first 10 ms of each press (28 a second; slow: 10)</text>
+<rect x="470" y="560" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="472.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="474.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="477.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="479.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="482.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="484.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="486.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="489.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="491.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="494.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="496.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="498.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="501.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="503.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="506.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="508.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="510.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="513.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="515.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="518.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="520.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="522.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="525.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="527.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="530.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="532.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="534.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="537.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="539.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="542.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="544.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="546.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="549.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="551.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="554.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="556.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="558.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="561.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="563.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="566.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="568.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="570.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="573.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="575.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="578.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="580.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="582.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="585.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="587.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="590.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="592.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="594.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="597.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="599.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="602.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="604.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="606.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="609.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="611.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="614.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="616.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="618.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="621.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="623.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="626.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="628.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="630.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="633.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="635.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="638.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="640.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="642.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="645.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="647.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="650.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="652.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="654.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="657.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="659.6" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="662.0" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="664.4" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="666.8" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="669.2" y="554" width="0.8" height="16" rx="1" fill="#e8891c"/>
+<rect x="14" y="582" width="672" height="40" rx="3" fill="#f4f6f8"/>
+<text x="20" y="599" font-size="12" font-weight="bold" fill="#222">Turbo stopped</text>
+<text x="20" y="614" font-size="11" fill="#555">Esc, or 10 s armed with no key: two blue flashes</text>
+<rect x="470" y="600" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="594" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="483.3" y="594" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<text x="20" y="639" font-size="12" font-weight="bold" fill="#222">Jiggle on, each jiggle</text>
+<text x="20" y="654" font-size="11" fill="#555">Blue, orange, blue, 100 ms each (only jiggle uses this pattern)</text>
+<rect x="470" y="640" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="634" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="476.7" y="634" width="6.7" height="16" rx="3" fill="#e8891c"/>
+<rect x="483.3" y="634" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="14" y="662" width="672" height="40" rx="3" fill="#f4f6f8"/>
+<text x="20" y="679" font-size="12" font-weight="bold" fill="#222">Jiggle off</text>
+<text x="20" y="694" font-size="11" fill="#555">Any key but Fn: two blue flashes (one at 5 % battery)</text>
+<rect x="470" y="680" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="674" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="483.3" y="674" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<text x="20" y="728" font-size="14" font-weight="bold" fill="#222">Other fork signals</text>
+<text x="464.0" y="728" font-size="10" fill="#888">0 s</text>
+<text x="530.6666666666666" y="728" font-size="10" fill="#888">1 s</text>
+<text x="597.3333333333334" y="728" font-size="10" fill="#888">2 s</text>
+<text x="664.0" y="728" font-size="10" fill="#888">3 s</text>
+<rect x="14" y="738" width="672" height="40" rx="3" fill="#f4f6f8"/>
+<text x="20" y="755" font-size="12" font-weight="bold" fill="#222">Globe held</text>
+<text x="20" y="770" font-size="11" fill="#555">Blue stays on while Globe is held (Mac mode)</text>
+<rect x="470" y="756" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="750" width="133.3" height="16" rx="3" fill="#2f6fd6"/>
+<text x="20" y="795" font-size="12" font-weight="bold" fill="#222">Host lost</text>
+<text x="20" y="810" font-size="11" fill="#555">USB unplugged or asleep, or Bluetooth disconnected: two blue flashes;</text>
+<text x="20" y="823" font-size="11" fill="#555">lock, jiggle and turbo end</text>
+<rect x="470" y="796" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="790" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="483.3" y="790" width="6.7" height="16" rx="3" fill="#2f6fd6"/>
+<rect x="14" y="831" width="672" height="40" rx="3" fill="#f4f6f8"/>
+<text x="20" y="848" font-size="12" font-weight="bold" fill="#222">Updates allowed</text>
+<text x="20" y="863" font-size="11" fill="#555">Fn + Ctrl + U: firmware updates may start for 5 minutes, over USB too</text>
+<rect x="470" y="849" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="843" width="20.0" height="16" rx="3" fill="#e8891c"/>
+<rect x="510.0" y="843" width="20.0" height="16" rx="3" fill="#e8891c"/>
+<text x="20" y="888" font-size="12" font-weight="bold" fill="#222">Power-off</text>
+<text x="20" y="903" font-size="11" fill="#555">Orange 1 s at every power-off: switch held 2 s, 4 h after the last</text>
+<text x="20" y="916" font-size="11" fill="#555">key, or 15 min without a Bluetooth link (on batteries, SW6 OFF)</text>
+<rect x="470" y="889" width="200" height="4" rx="2" fill="#dde1e6"/>
+<rect x="470.0" y="883" width="66.7" height="16" rx="3" fill="#e8891c"/>
+</svg>

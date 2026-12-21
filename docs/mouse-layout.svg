@@ -1,0 +1,328 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="947" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="28" font-size="15" font-weight="bold" fill="#222">Fn layer with the mouse keys (the default keymap; Vial can change it)</text>
+<rect x="22.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="42.0" y="82.0" font-size="12" text-anchor="middle" fill="#4a3c22">Power</text>
+<rect x="66.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="86.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F1</text>
+<rect x="110.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="130.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F2</text>
+<rect x="154.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="174.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F3</text>
+<rect x="198.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="218.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F4</text>
+<rect x="242.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="262.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F5</text>
+<rect x="286.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="306.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F6</text>
+<rect x="330.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="350.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F7</text>
+<rect x="374.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="394.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F8</text>
+<rect x="418.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="438.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F9</text>
+<rect x="462.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="482.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F10</text>
+<rect x="506.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="526.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F11</text>
+<rect x="550.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#dde3ea" stroke="#c8c8c8"/>
+<text x="570.0" y="82.0" font-size="12" text-anchor="middle" fill="#2b3640">F12</text>
+<rect x="594.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="614.0" y="82.0" font-size="12" text-anchor="middle" fill="#4a3c22">Ins</text>
+<rect x="638.0" y="58.0" width="40.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="658.0" y="82.0" font-size="12" text-anchor="middle" fill="#4a3c22">Del</text>
+<rect x="22.0" y="102.0" width="62.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="53.0" y="126.0" font-size="12" text-anchor="middle" fill="#4a3c22">Caps</text>
+<rect x="88.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="108.0" y="119.0" font-size="12" text-anchor="middle" fill="#14524a">Wheel</text>
+<text x="108.0" y="133.0" font-size="12" text-anchor="middle" fill="#14524a">←</text>
+<rect x="132.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="152.0" y="119.0" font-size="12" text-anchor="middle" fill="#14524a">Wheel</text>
+<text x="152.0" y="133.0" font-size="12" text-anchor="middle" fill="#14524a">↑</text>
+<rect x="176.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="196.0" y="119.0" font-size="12" text-anchor="middle" fill="#173a63">Mouse</text>
+<text x="196.0" y="133.0" font-size="12" text-anchor="middle" fill="#173a63">↑</text>
+<rect x="220.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="240.0" y="119.0" font-size="12" text-anchor="middle" fill="#14524a">Wheel</text>
+<text x="240.0" y="133.0" font-size="12" text-anchor="middle" fill="#14524a">↓</text>
+<rect x="264.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="284.0" y="119.0" font-size="12" text-anchor="middle" fill="#14524a">Wheel</text>
+<text x="284.0" y="133.0" font-size="12" text-anchor="middle" fill="#14524a">→</text>
+<rect x="308.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#e3d9f3" stroke="#c8c8c8"/>
+<text x="328.0" y="119.0" font-size="12" text-anchor="middle" fill="#3d2766">Key</text>
+<text x="328.0" y="133.0" font-size="12" text-anchor="middle" fill="#3d2766">turbo</text>
+<rect x="352.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="372.0" y="119.0" font-size="12" text-anchor="middle" fill="#6e1f45">Middle</text>
+<text x="372.0" y="133.0" font-size="12" text-anchor="middle" fill="#6e1f45">click</text>
+<rect x="396.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="416.0" y="126.0" font-size="12" text-anchor="middle" fill="#4a3c22">PrtSc</text>
+<rect x="440.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="460.0" y="126.0" font-size="12" text-anchor="middle" fill="#4a3c22">ScrLk</text>
+<rect x="484.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="504.0" y="126.0" font-size="12" text-anchor="middle" fill="#4a3c22">Pause</text>
+<rect x="528.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="548.0" y="126.0" font-size="12" text-anchor="middle" fill="#173a63">↑</text>
+<rect x="572.0" y="102.0" width="40.0" height="40.0" rx="4" fill="#e3d9f3" stroke="#c8c8c8"/>
+<text x="592.0" y="126.0" font-size="12" text-anchor="middle" fill="#3d2766">Jiggle</text>
+<rect x="616.0" y="102.0" width="62.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="647.0" y="126.0" font-size="12" text-anchor="middle" fill="#4a3c22">Bksp</text>
+<rect x="22.0" y="146.0" width="73.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="58.5" y="170.0" font-size="12" text-anchor="middle" fill="#bbb">Ctrl</text>
+<rect x="99.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#f8e4c4" stroke="#c8c8c8"/>
+<text x="119.0" y="163.0" font-size="12" text-anchor="middle" fill="#6b4510">Slow</text>
+<text x="119.0" y="177.0" font-size="12" text-anchor="middle" fill="#6b4510">speed</text>
+<rect x="143.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="163.0" y="163.0" font-size="12" text-anchor="middle" fill="#173a63">Mouse</text>
+<text x="163.0" y="177.0" font-size="12" text-anchor="middle" fill="#173a63">←</text>
+<rect x="187.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="207.0" y="163.0" font-size="12" text-anchor="middle" fill="#173a63">Mouse</text>
+<text x="207.0" y="177.0" font-size="12" text-anchor="middle" fill="#173a63">↓</text>
+<rect x="231.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="251.0" y="163.0" font-size="12" text-anchor="middle" fill="#173a63">Mouse</text>
+<text x="251.0" y="177.0" font-size="12" text-anchor="middle" fill="#173a63">→</text>
+<rect x="275.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#e8891c" stroke="#c8c8c8"/>
+<text x="295.0" y="163.0" font-size="12" text-anchor="middle" fill="#ffffff">Lock</text>
+<text x="295.0" y="177.0" font-size="12" text-anchor="middle" fill="#ffffff">on</text>
+<rect x="319.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="339.0" y="163.0" font-size="12" text-anchor="middle" fill="#6e1f45">Right</text>
+<text x="339.0" y="177.0" font-size="12" text-anchor="middle" fill="#6e1f45">click</text>
+<rect x="363.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="383.0" y="163.0" font-size="12" text-anchor="middle" fill="#6e1f45">Left</text>
+<text x="383.0" y="177.0" font-size="12" text-anchor="middle" fill="#6e1f45">click</text>
+<rect x="407.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="427.0" y="170.0" font-size="12" text-anchor="middle" fill="#173a63">Home</text>
+<rect x="451.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="471.0" y="170.0" font-size="12" text-anchor="middle" fill="#173a63">PgUp</text>
+<rect x="495.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="515.0" y="170.0" font-size="12" text-anchor="middle" fill="#173a63">←</text>
+<rect x="539.0" y="146.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="559.0" y="170.0" font-size="12" text-anchor="middle" fill="#173a63">→</text>
+<rect x="583.0" y="146.0" width="95.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="630.5" y="170.0" font-size="12" text-anchor="middle" fill="#4a3c22">Enter</text>
+<rect x="22.0" y="190.0" width="95.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="69.5" y="214.0" font-size="12" text-anchor="middle" fill="#bbb">Shift</text>
+<rect x="121.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#cfe8d4" stroke="#c8c8c8"/>
+<text x="141.0" y="214.0" font-size="12" text-anchor="middle" fill="#1d4d2a">Vol-</text>
+<rect x="165.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#cfe8d4" stroke="#c8c8c8"/>
+<text x="185.0" y="214.0" font-size="12" text-anchor="middle" fill="#1d4d2a">Vol+</text>
+<rect x="209.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#cfe8d4" stroke="#c8c8c8"/>
+<text x="229.0" y="214.0" font-size="12" text-anchor="middle" fill="#1d4d2a">Mute</text>
+<rect x="253.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#cfe8d4" stroke="#c8c8c8"/>
+<text x="273.0" y="214.0" font-size="12" text-anchor="middle" fill="#1d4d2a">Eject</text>
+<rect x="297.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#e8891c" stroke="#c8c8c8"/>
+<text x="317.0" y="207.0" font-size="12" text-anchor="middle" fill="#ffffff">Lock</text>
+<text x="317.0" y="221.0" font-size="12" text-anchor="middle" fill="#ffffff">off</text>
+<rect x="341.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="361.0" y="208.0" font-size="10" text-anchor="middle" fill="#6e1f45">Back</text>
+<text x="361.0" y="220.0" font-size="10" text-anchor="middle" fill="#6e1f45">(btn 4)</text>
+<rect x="385.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="405.0" y="208.0" font-size="10" text-anchor="middle" fill="#6e1f45">Fwd</text>
+<text x="405.0" y="220.0" font-size="10" text-anchor="middle" fill="#6e1f45">(btn 5)</text>
+<rect x="429.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="449.0" y="214.0" font-size="12" text-anchor="middle" fill="#173a63">End</text>
+<rect x="473.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="493.0" y="214.0" font-size="12" text-anchor="middle" fill="#173a63">PgDn</text>
+<rect x="517.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="537.0" y="214.0" font-size="12" text-anchor="middle" fill="#173a63">↓</text>
+<rect x="561.0" y="190.0" width="73.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="597.5" y="214.0" font-size="12" text-anchor="middle" fill="#bbb">Shift</text>
+<rect x="638.0" y="190.0" width="40.0" height="40.0" rx="4" fill="#444" stroke="#c8c8c8"/>
+<text x="658.0" y="214.0" font-size="12" text-anchor="middle" fill="#fff">Fn</text>
+<rect x="88.0" y="234.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="108.0" y="258.0" font-size="12" text-anchor="middle" fill="#bbb">Alt</text>
+<rect x="132.0" y="234.0" width="62.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="163.0" y="258.0" font-size="12" text-anchor="middle" fill="#bbb">◇</text>
+<rect x="198.0" y="234.0" width="260.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="328.0" y="258.0" font-size="12" text-anchor="middle" fill="#bbb">Space</text>
+<rect x="462.0" y="234.0" width="62.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="493.0" y="258.0" font-size="12" text-anchor="middle" fill="#bbb">◇</text>
+<rect x="528.0" y="234.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="548.0" y="258.0" font-size="12" text-anchor="middle" fill="#bbb">Globe</text>
+<rect x="20" y="286" width="14" height="14" rx="3" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="40" y="297" font-size="12" fill="#222">Cursor</text>
+<rect x="96" y="286" width="14" height="14" rx="3" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="116" y="297" font-size="12" fill="#222">Wheel</text>
+<rect x="165" y="286" width="14" height="14" rx="3" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="185" y="297" font-size="12" fill="#222">Buttons</text>
+<rect x="248" y="286" width="14" height="14" rx="3" fill="#f8e4c4" stroke="#c8c8c8"/>
+<text x="268" y="297" font-size="12" fill="#222">Speed</text>
+<rect x="317" y="286" width="14" height="14" rx="3" fill="#e8891c" stroke="#c8c8c8"/>
+<text x="337" y="297" font-size="12" fill="#222">Mouse lock</text>
+<rect x="421" y="286" width="14" height="14" rx="3" fill="#e3d9f3" stroke="#c8c8c8"/>
+<text x="441" y="297" font-size="12" fill="#222">Turbo / jiggle</text>
+<rect x="553" y="286" width="14" height="14" rx="3" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="573" y="297" font-size="12" fill="#222">Navigation</text>
+<rect x="20" y="308" width="14" height="14" rx="3" fill="#cfe8d4" stroke="#c8c8c8"/>
+<text x="40" y="319" font-size="12" fill="#222">Media</text>
+<text x="20" y="345" font-size="12" fill="#555">Mouse keys work with Fn held, over USB and Bluetooth. Slow speed (Fn + A) toggles a slower cursor, wheel,</text>
+<text x="20" y="362" font-size="12" fill="#555">auto click and turbo; it is standard again at start-up and when the host is lost or switched.</text>
+<text x="20" y="379" font-size="12" fill="#555">Jiggle (Fn + ]): after 30 s without input it nudges the cursor 1 right and back; any key but Fn turns it</text>
+<text x="20" y="396" font-size="12" fill="#555">off. Key turbo (Fn + Y): the next key pressed repeats at 28 per second (slow: 10); Esc stops it.</text>
+<text x="20" y="413" font-size="12" fill="#555">Globe (right Alt, Mac mode only; right Alt in Win and HHK mode): a tap does what macOS's Globe key does;</text>
+<text x="20" y="430" font-size="12" fill="#555">held, the Fn layer's arrows ([ ; ' /) work without Fn.</text>
+<text x="20" y="447" font-size="12" fill="#555">Layers 2 and 3 (System 2) hold the same keys.</text>
+<text x="20" y="491" font-size="15" font-weight="bold" fill="#222">Mouse lock: Fn + G (Lock on) until Esc, Fn + B or B (Lock off); no Fn needed</text>
+<rect x="22.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#444444" stroke="#c8c8c8"/>
+<text x="42.0" y="538.0" font-size="12" text-anchor="middle" fill="#ffffff">Esc</text>
+<text x="42.0" y="552.0" font-size="12" text-anchor="middle" fill="#ffffff">unlock</text>
+<rect x="66.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="86.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">1</text>
+<rect x="110.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="130.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">2</text>
+<rect x="154.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="174.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">3</text>
+<rect x="198.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="218.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">4</text>
+<rect x="242.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="262.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">5</text>
+<rect x="286.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="306.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">6</text>
+<rect x="330.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="350.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">7</text>
+<rect x="374.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="394.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">8</text>
+<rect x="418.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="438.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">9</text>
+<rect x="462.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="482.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">0</text>
+<rect x="506.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="526.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">-</text>
+<rect x="550.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="570.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">=</text>
+<rect x="594.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="614.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">\</text>
+<rect x="638.0" y="521.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="658.0" y="545.0" font-size="12" text-anchor="middle" fill="#ccc">`</text>
+<rect x="22.0" y="565.0" width="62.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="53.0" y="589.0" font-size="12" text-anchor="middle" fill="#173a63">Tab</text>
+<rect x="88.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="108.0" y="582.0" font-size="12" text-anchor="middle" fill="#14524a">Wheel</text>
+<text x="108.0" y="596.0" font-size="12" text-anchor="middle" fill="#14524a">←</text>
+<rect x="132.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="152.0" y="582.0" font-size="12" text-anchor="middle" fill="#14524a">Wheel</text>
+<text x="152.0" y="596.0" font-size="12" text-anchor="middle" fill="#14524a">↑</text>
+<rect x="176.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="196.0" y="582.0" font-size="12" text-anchor="middle" fill="#173a63">Mouse</text>
+<text x="196.0" y="596.0" font-size="12" text-anchor="middle" fill="#173a63">↑</text>
+<rect x="220.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="240.0" y="582.0" font-size="12" text-anchor="middle" fill="#14524a">Wheel</text>
+<text x="240.0" y="596.0" font-size="12" text-anchor="middle" fill="#14524a">↓</text>
+<rect x="264.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="284.0" y="582.0" font-size="12" text-anchor="middle" fill="#14524a">Wheel</text>
+<text x="284.0" y="596.0" font-size="12" text-anchor="middle" fill="#14524a">→</text>
+<rect x="308.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="328.0" y="589.0" font-size="12" text-anchor="middle" fill="#ccc">Y</text>
+<rect x="352.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="372.0" y="582.0" font-size="12" text-anchor="middle" fill="#6e1f45">Middle</text>
+<text x="372.0" y="596.0" font-size="12" text-anchor="middle" fill="#6e1f45">click</text>
+<rect x="396.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="416.0" y="589.0" font-size="12" text-anchor="middle" fill="#ccc">I</text>
+<rect x="440.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="460.0" y="589.0" font-size="12" text-anchor="middle" fill="#ccc">O</text>
+<rect x="484.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="504.0" y="589.0" font-size="12" text-anchor="middle" fill="#ccc">P</text>
+<rect x="528.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="548.0" y="589.0" font-size="12" text-anchor="middle" fill="#173a63">↑</text>
+<rect x="572.0" y="565.0" width="40.0" height="40.0" rx="4" fill="#e3d9f3" stroke="#c8c8c8"/>
+<text x="592.0" y="589.0" font-size="12" text-anchor="middle" fill="#3d2766">Jiggle</text>
+<rect x="616.0" y="565.0" width="62.0" height="40.0" rx="4" fill="#444444" stroke="#c8c8c8"/>
+<text x="647.0" y="583.5" font-size="9" text-anchor="middle" fill="#ffffff">Delete</text>
+<text x="647.0" y="594.5" font-size="9" text-anchor="middle" fill="#ffffff">end latch</text>
+<rect x="22.0" y="609.0" width="73.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="58.5" y="633.0" font-size="12" text-anchor="middle" fill="#4a3c22">Ctrl</text>
+<rect x="99.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#f8e4c4" stroke="#c8c8c8"/>
+<text x="119.0" y="626.0" font-size="12" text-anchor="middle" fill="#6b4510">Slow</text>
+<text x="119.0" y="640.0" font-size="12" text-anchor="middle" fill="#6b4510">speed</text>
+<rect x="143.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="163.0" y="626.0" font-size="12" text-anchor="middle" fill="#173a63">Mouse</text>
+<text x="163.0" y="640.0" font-size="12" text-anchor="middle" fill="#173a63">←</text>
+<rect x="187.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="207.0" y="626.0" font-size="12" text-anchor="middle" fill="#173a63">Mouse</text>
+<text x="207.0" y="640.0" font-size="12" text-anchor="middle" fill="#173a63">↓</text>
+<rect x="231.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="251.0" y="626.0" font-size="12" text-anchor="middle" fill="#173a63">Mouse</text>
+<text x="251.0" y="640.0" font-size="12" text-anchor="middle" fill="#173a63">→</text>
+<rect x="275.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#e8891c" stroke="#c8c8c8"/>
+<text x="295.0" y="626.0" font-size="12" text-anchor="middle" fill="#ffffff">Lock</text>
+<text x="295.0" y="640.0" font-size="12" text-anchor="middle" fill="#ffffff">on</text>
+<rect x="319.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="339.0" y="626.0" font-size="12" text-anchor="middle" fill="#6e1f45">Right</text>
+<text x="339.0" y="640.0" font-size="12" text-anchor="middle" fill="#6e1f45">click</text>
+<rect x="363.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="383.0" y="626.0" font-size="12" text-anchor="middle" fill="#6e1f45">Left</text>
+<text x="383.0" y="640.0" font-size="12" text-anchor="middle" fill="#6e1f45">click</text>
+<rect x="407.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="427.0" y="633.0" font-size="12" text-anchor="middle" fill="#173a63">Home</text>
+<rect x="451.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="471.0" y="633.0" font-size="12" text-anchor="middle" fill="#173a63">PgUp</text>
+<rect x="495.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="515.0" y="633.0" font-size="12" text-anchor="middle" fill="#173a63">←</text>
+<rect x="539.0" y="609.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="559.0" y="633.0" font-size="12" text-anchor="middle" fill="#173a63">→</text>
+<rect x="583.0" y="609.0" width="95.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="630.5" y="633.0" font-size="12" text-anchor="middle" fill="#173a63">Return</text>
+<rect x="22.0" y="653.0" width="95.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="69.5" y="677.0" font-size="12" text-anchor="middle" fill="#4a3c22">Shift</text>
+<rect x="121.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="141.0" y="677.0" font-size="12" text-anchor="middle" fill="#ccc">Z</text>
+<rect x="165.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="185.0" y="677.0" font-size="12" text-anchor="middle" fill="#ccc">X</text>
+<rect x="209.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="229.0" y="677.0" font-size="12" text-anchor="middle" fill="#ccc">C</text>
+<rect x="253.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
+<text x="273.0" y="677.0" font-size="12" text-anchor="middle" fill="#ccc">V</text>
+<rect x="297.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#e8891c" stroke="#c8c8c8"/>
+<text x="317.0" y="670.0" font-size="12" text-anchor="middle" fill="#ffffff">Lock</text>
+<text x="317.0" y="684.0" font-size="12" text-anchor="middle" fill="#ffffff">off</text>
+<rect x="341.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="361.0" y="671.0" font-size="10" text-anchor="middle" fill="#6e1f45">Back</text>
+<text x="361.0" y="683.0" font-size="10" text-anchor="middle" fill="#6e1f45">(btn 4)</text>
+<rect x="385.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="405.0" y="671.0" font-size="10" text-anchor="middle" fill="#6e1f45">Fwd</text>
+<text x="405.0" y="683.0" font-size="10" text-anchor="middle" fill="#6e1f45">(btn 5)</text>
+<rect x="429.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="449.0" y="677.0" font-size="12" text-anchor="middle" fill="#173a63">End</text>
+<rect x="473.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="493.0" y="677.0" font-size="12" text-anchor="middle" fill="#173a63">PgDn</text>
+<rect x="517.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="537.0" y="677.0" font-size="12" text-anchor="middle" fill="#173a63">↓</text>
+<rect x="561.0" y="653.0" width="73.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="597.5" y="677.0" font-size="12" text-anchor="middle" fill="#4a3c22">Shift</text>
+<rect x="638.0" y="653.0" width="40.0" height="40.0" rx="4" fill="#444444" stroke="#c8c8c8"/>
+<text x="658.0" y="671.5" font-size="9" text-anchor="middle" fill="#ffffff">Fn: latch</text>
+<text x="658.0" y="682.5" font-size="9" text-anchor="middle" fill="#ffffff">2× speed</text>
+<rect x="88.0" y="697.0" width="40.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="108.0" y="721.0" font-size="12" text-anchor="middle" fill="#4a3c22">Alt</text>
+<rect x="132.0" y="697.0" width="62.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="163.0" y="721.0" font-size="12" text-anchor="middle" fill="#4a3c22">◇</text>
+<rect x="198.0" y="697.0" width="260.0" height="40.0" rx="4" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="328.0" y="721.0" font-size="9" text-anchor="middle" fill="#6e1f45">Left click</text>
+<rect x="462.0" y="697.0" width="62.0" height="40.0" rx="4" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="493.0" y="721.0" font-size="12" text-anchor="middle" fill="#4a3c22">◇</text>
+<rect x="528.0" y="697.0" width="40.0" height="40.0" rx="4" fill="#2f6fd6" stroke="#c8c8c8"/>
+<text x="548.0" y="721.0" font-size="12" text-anchor="middle" fill="#ffffff">Globe</text>
+<rect x="20" y="749" width="14" height="14" rx="3" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="40" y="760" font-size="12" fill="#222">Cursor</text>
+<rect x="96" y="749" width="14" height="14" rx="3" fill="#d3f0ec" stroke="#c8c8c8"/>
+<text x="116" y="760" font-size="12" fill="#222">Wheel</text>
+<rect x="165" y="749" width="14" height="14" rx="3" fill="#f8d4e4" stroke="#c8c8c8"/>
+<text x="185" y="760" font-size="12" fill="#222">Buttons</text>
+<rect x="248" y="749" width="14" height="14" rx="3" fill="#f8e4c4" stroke="#c8c8c8"/>
+<text x="268" y="760" font-size="12" fill="#222">Speed</text>
+<rect x="317" y="749" width="14" height="14" rx="3" fill="#e8891c" stroke="#c8c8c8"/>
+<text x="337" y="760" font-size="12" fill="#222">Mouse lock</text>
+<rect x="421" y="749" width="14" height="14" rx="3" fill="#e4ecf7" stroke="#c8c8c8"/>
+<text x="441" y="760" font-size="12" fill="#222">Navigation</text>
+<rect x="525" y="749" width="14" height="14" rx="3" fill="#ece4d4" stroke="#c8c8c8"/>
+<text x="545" y="760" font-size="12" fill="#222">Modifier</text>
+<rect x="20" y="771" width="14" height="14" rx="3" fill="#444444" stroke="#c8c8c8"/>
+<text x="40" y="782" font-size="12" fill="#222">Lock control</text>
+<text x="20" y="808" font-size="12" fill="#555">Grey keys do nothing (orange while held). The Fn + Ctrl chords still work. While Cmd, Ctrl, Option or</text>
+<text x="20" y="825" font-size="12" fill="#555">Globe is held (not Shift) the lock steps aside, so shortcuts such as Cmd + W or Cmd + click work.</text>
+<text x="20" y="842" font-size="12" fill="#555">Fn held moves the cursor and wheel at twice the speed. Latch (drag): hold Fn and press a button (or</text>
+<text x="20" y="859" font-size="12" fill="#555">Space); it stays down after release. That button again lets go; Esc or Lock off lets go and unlocks.</text>
+<text x="20" y="876" font-size="12" fill="#555">Auto click: while latched, Fn + the same button again within 1 s clicks it 28 times a second (slow: 10).</text>
+<text x="20" y="893" font-size="12" fill="#555">Delete ends a latch or auto click and stays locked.</text>
+<text x="20" y="910" font-size="12" fill="#555">The lock ends by itself after 15 min without a key press, when the host is lost or switched, and at</text>
+<text x="20" y="927" font-size="12" fill="#555">power-off.</text>
+</svg>

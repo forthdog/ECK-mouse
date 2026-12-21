@@ -2,7 +2,7 @@
 
 # Install (Classic and Classic Type-S)
 
-For the Classic and Classic Type-S, which build but are untested on hardware. For the Hybrid see [Hybrid updates](hybrid-update.md). The [web flasher](https://jlpoltrack.github.io/ECK/) offers the same install.
+For the Classic and Classic Type-S, which build but are untested on hardware. For the Hybrid see [Hybrid updates](hybrid-update.md). The [web flasher](https://forthdog.github.io/ECK-mouse/) offers the same install.
 
 > [!WARNING]
 > You flash the keyboard at your own risk. The author accepts no responsibility for damage, data loss, or flashing the wrong image or model.

@@ -26,7 +26,9 @@
  * Never enable NRF_SDH_BLE_SERVICE_CHANGED: it stopped Bluetooth typing on the Mac (AGENTS.md). */
 #define NRF_SDH_BLE_GATT_MAX_MTU_SIZE 247
 #define NRF_SDH_BLE_GAP_DATA_LENGTH 251
-#define NRF_SDH_BLE_GATTS_ATTR_TAB_SIZE 2560
+/* Mouse fork: + 256 B for the mouse input report and its report map collection (the app's RAM start
+ * in hybrid_ble_gcc_nrf52.ld moves up by the same 0x100). */
+#define NRF_SDH_BLE_GATTS_ATTR_TAB_SIZE 2816
 /* Bluetooth updates write flash while connected: small writes fit between connection events. */
 #define NRF_FSTORAGE_SD_MAX_WRITE_SIZE 1024
 

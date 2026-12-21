@@ -79,13 +79,25 @@ static USB_HID_KeyboardReport_TypeDef ble_report;
 bool hid_alt_send_keyboard(const USB_HID_KeyboardReport_TypeDef *r) { ble_report = *r; return true; }
 bool hid_alt_send_consumer(uint16_t usage) { (void)usage; return true; }
 bool hid_alt_preferred(void) { return prefer_ble; }
+static unsigned ble_mouse_calls;
+bool hid_alt_send_mouse(const USB_HID_MouseReport_TypeDef *r) { (void)r; ble_mouse_calls++; return false; }
 
-/* Queued entries mirror queued_key_report_t: report id, keyboard report, consumer usage. */
+/* Queued entries mirror queued_key_report_t: report id, keyboard report, consumer usage, mouse. */
 typedef struct {
     uint8_t report_id;
     USB_HID_KeyboardReport_TypeDef keyboard;
     uint16_t consumer;
+    USB_HID_MouseReport_TypeDef mouse;
 } entry_t;
+
+static const entry_t *queued_mouse(void) { /* newest mouse report in the queue */
+    const entry_t *found = NULL;
+    for (unsigned i = 0; i < q_count; i++) {
+        const entry_t *e = (const entry_t *)&q_buf[((q_head + i) % q_len) * q_size];
+        if (e->report_id == 3) found = e;
+    }
+    return found;
+}
 
 static const entry_t *queued_keyboard(void) { /* newest keyboard report in the queue */
     const entry_t *found = NULL;
@@ -151,10 +163,56 @@ static void test_full_queue_bounded(void) {
     puts("  full queue: bounded wait, newest state kept");
 }
 
+/* Mouse reports go to USB; Bluetooth has no mouse yet, so they are dropped while it is selected,
+ * and resync resends held buttons but never movement. */
+static void test_mouse_routing(void) {
+    xQueueReset(NULL);
+    prefer_ble = false;
+    hid_ready = true;
+    assert(q_size == sizeof(entry_t));
+    USB_HID_MouseReport_TypeDef drag = {.Buttons = 0x01, .X = 5, .Y = -3};
+    assert(USB_HID_SendMouseReport(&drag));
+    const entry_t *m = queued_mouse();
+    assert(m && m->mouse.Buttons == 0x01 && m->mouse.X == 5 && m->mouse.Y == -3);
+
+    xQueueReset(NULL);
+    USB_HID_ResyncKeyboard();
+    m = queued_mouse();
+    assert(m && m->mouse.Buttons == 0x01 && m->mouse.X == 0 && m->mouse.Y == 0); /* button kept, no move */
+
+    /* Bluetooth selected: the USB host gets a release, the alternate transport declines, nothing queued */
+    xQueueReset(NULL);
+    prefer_ble = true;
+    ble_mouse_calls = 0;
+    USB_HID_MouseReport_TypeDef move = {.X = 8};
+    assert(!USB_HID_SendMouseReport(&move));
+    assert(ble_mouse_calls == 1);
+    m = queued_mouse();
+    assert(m && m->mouse.Buttons == 0 && m->mouse.X == 0); /* only the release */
+    assert(q_count == 1);
+    assert(!USB_HID_SendMouseReport(&move));
+    assert(q_count == 1);
+    xQueueReset(NULL);
+    USB_HID_ResyncKeyboard();
+    m = queued_mouse();
+    assert(m && m->mouse.Buttons == 0); /* the button was released on USB */
+
+    /* Back to USB: Bluetooth gets a release (declined), reports flow to USB again */
+    prefer_ble = false;
+    xQueueReset(NULL);
+    ble_mouse_calls = 0;
+    assert(USB_HID_SendMouseReport(&move));
+    assert(ble_mouse_calls == 1);
+    m = queued_mouse();
+    assert(m && m->mouse.X == 8);
+    puts("  mouse: USB only, Bluetooth drops, resync keeps buttons only");
+}
+
 int main(void) {
     assert(USB_HID_Init());
     test_resync_only_usb_state();
     test_full_queue_bounded();
+    test_mouse_routing();
     puts("usb routing tests passed");
     return 0;
 }

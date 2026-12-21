@@ -53,7 +53,7 @@ static QueueHandle_t s_queue;
 static link_msg_t s_held[2];
 static volatile bool s_held_set[2];
 static StaticTask_t s_task_tcb;
-static StackType_t s_task_stack[128]; /* static worst case 336 B (tools/stack_depth.py, 2026-11-26) */
+static StackType_t s_task_stack[160]; /* static worst case 432 B with mouse keys (tools/stack_depth.py, 2026-11-27; upstream 336 B in 128 words) */
 
 static volatile uint8_t s_flags;
 static uint8_t s_host_leds;
@@ -110,6 +110,8 @@ static volatile bool s_stm_restart; /* the nRF52 asked for the install restart *
 static bool s_stage_ok;       /* Bank 1 holds a checked image: */
 static uint32_t s_stage_size;
 static uint16_t s_stage_crc;
+
+#include "hybrid_ble_fork.inc" /* mouse fork: mouse reports over Bluetooth, host switch stops */
 
 /* Host slot (1..4) and whether Bluetooth wins over a connected USB host (bit 8), kept in one
  * EEPROM word past ECK's settings (all zero in the stock Hybrid EEPROM). Bits 16-18 held the
@@ -237,6 +239,7 @@ static bool transact(const ble_link_frame_t *tx, ble_link_frame_t *rx) {
         s_installing = true;
     }
     s_flags = rx->data[0];
+    s_nrf_version = rx->data[2];
     s_nrf_slot = rx->data[4];
     if (rx->data[2] >= 3 && !first && !(s_flags & BLE_LINK_ST_RECOVERY)) s_bonded = rx->data[5];
     if (rx->len >= 11) {
@@ -567,6 +570,7 @@ static void link_task(void *arg) {
             vTaskDelay(pdMS_TO_TICKS(1));
             send(&c);
             vTaskDelay(pdMS_TO_TICKS(1));
+            mouse_release_send(); /* mouse fork */
         }
         if (s_ready && s_info_dirty) { /* hosts confirm a Bluetooth install by it */
             s_info_dirty = false;
@@ -595,7 +599,7 @@ static void link_task(void *arg) {
             if (s_stage_ok) stage_install();
         }
         link_msg_t m;
-        if ((s_held_set[0] || s_held_set[1]) && uxQueueMessagesWaiting(s_queue) == 0) {
+        if ((s_held_set[0] || s_held_set[1] || s_mouse_held_n) && uxQueueMessagesWaiting(s_queue) == 0) {
             for (int i = 0; i < 2; i++) {
                 taskENTER_CRITICAL();
                 bool set = s_held_set[i];
@@ -607,6 +611,7 @@ static void link_task(void *arg) {
                     vTaskDelay(pdMS_TO_TICKS(1));
                 }
             }
+            mouse_held_send(); /* mouse fork */
             continue;
         }
         /* Poll slowly when idle: both chips then sleep between polls. */
@@ -877,12 +882,14 @@ static bool chord(int pos) {
         s_pair_standby = false;
         break;
     case CHORD_PAIR:
+        host_switch_stop();
         s_slot = slot;
         s_prefer_ble = true;
         command(BLE_LINK_CMD_PAIR, &slot, 1);
         s_pair_standby = false;
         break;
     case CHORD_SELECT:
+        host_switch_stop();
         s_slot = slot;
         s_prefer_ble = true;
         if (s_queue) xQueueSend(s_queue, &(link_msg_t){.type = BLE_LINK_NOP}, 0); /* tell the nRF52 now */
@@ -890,6 +897,7 @@ static bool chord(int pos) {
         s_pair_standby = false;
         break;
     case CHORD_USB:
+        host_switch_stop();
         s_prefer_ble = false;
         s_pair_standby = false;
         hybrid_power_show_slot();
@@ -910,6 +918,7 @@ static bool chord(int pos) {
         break;
     case CHORD_ARM_UPDATE: /* not on low batteries: an update must not run them flat */
         if (hybrid_power_update_ok()) command(BLE_LINK_CMD_UPD_ARM, NULL, 0);
+        if (hybrid_power_update_ok()) usb_update_arm(); /* mouse fork: USB updates too */
         hybrid_power_update_armed(hybrid_power_update_ok());
         return true; /* nothing to save */
     default:

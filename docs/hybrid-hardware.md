@@ -145,7 +145,7 @@ The STM32 resets the nRF52 when it doesn't answer within 500 ms of boot (it may 
 | --- | --- |
 | `0x00000` | MBR |
 | `0x01000-0x25FFF` | S132 (v7.2.0 with ECK, v6.0.0 stock; `.hfb` nRF section starts here) |
-| `0x26000` | App (ECK linked for up to 64 KB; PFU's is 45 KB); RAM from `0x20003800` (was `0x20002250` before VIA and updates over Bluetooth) |
+| `0x26000` | App (ECK linked for up to 64 KB; PFU's is 45 KB); RAM from `0x20003800` (was `0x20002250` before VIA and updates over Bluetooth; `0x20003900` in the mouse fork, GATT table 2,816 B) |
 | `0x36000` | Update record (size, MD5, CRC-16/MODBUS), `nrf52/nrf_update.c` |
 | `0x37000` | Staged image of `0x1000-0x35FFF` (max `0x35000` bytes) |
 | `0x70000-0x77FFF` | Stock: PFU app data (likely bonds) |

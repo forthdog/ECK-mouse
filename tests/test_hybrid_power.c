@@ -146,6 +146,72 @@ static void test_auto_off(void) {
     assert(!pwr_auto_off_due(&a));
 }
 
+/* Pairing counts as unlinked, from the last key press: deep sleep at 10 min, off at 15, whichever
+ * chip's 10 min end first */
+static void test_unlinked_pairing(void) {
+    const uint32_t now = 5000000, lost = 1000000, key = 4000000;
+    assert(pwr_unlinked_since(false, false, now, lost, key) == now);  // linked
+    assert(pwr_unlinked_since(false, true, now, lost, key) == now);
+    assert(pwr_unlinked_since(true, false, now, lost, key) == lost);  // keys don't move it
+    assert(pwr_unlinked_since(true, true, now, lost, key) == key);    // the pairing chord does
+    assert(pwr_unlinked_since(true, true, now, key, lost) == key);    // never back
+    assert(pwr_unlinked_since(true, true, 100, UINT32_MAX - 500, UINT32_MAX - 99) == UINT32_MAX - 99); // tick wrap
+
+    for (int nrf_first = 0; nrf_first < 2; nrf_first++) {
+        uint32_t since = lost, t = key, off_at = 0; // unlinked long before; the chord at key
+        for (; !off_at && t < key + PWR_FULL_OFF_MS; t += 1000) {
+            uint32_t end = key + PWR_PAIRING_OFF_MS + (nrf_first ? 0 : 5000U); // the nRF52's window
+            pwr_auto_t a = {.power_saving = true, .unlinked = true, .pairing = t < end};
+            since = pwr_unlinked_since(true, a.pairing, t, since, key);
+            a.idle_ms = a.pairing_ms = t - key;
+            a.unlinked_ms = t - since;
+            if (pwr_auto_off_due(&a)) {
+                assert(!nrf_first && t == key + PWR_PAIRING_OFF_MS);
+                off_at = t + pwr_full_off_left(&a);
+            } else if (pwr_unlinked_off_due(&a)) {
+                assert(nrf_first);
+                off_at = t;
+            }
+        }
+        assert(off_at == key + PWR_UNLINKED_OFF_MS);
+    }
+}
+
+/* Mouse fork: off 15 min after the Bluetooth link was lost (batteries, SW6 OFF) */
+static void test_unlinked_off(void) {
+    assert(PWR_UNLINKED_OFF_MS == 900000UL);
+    assert(PWR_UNLINKED_OFF_MS > PWR_STANDBY_OFF_MS); // the 1 min deep sleep comes first
+    pwr_auto_t a = {.power_saving = true, .unlinked = true};
+    // deep sleep after 1 min unlinked: 14 min asleep, not 4 h
+    a.idle_ms = a.unlinked_ms = PWR_STANDBY_OFF_MS;
+    assert(pwr_full_off_left(&a) == PWR_UNLINKED_OFF_MS - PWR_STANDBY_OFF_MS);
+    // link lost long after the last key: the 4 h rule can still come first
+    a.idle_ms = PWR_FULL_OFF_MS - 1000;
+    a.unlinked_ms = 0;
+    assert(pwr_full_off_left(&a) == 1000);
+    // linked: only the 4 h rule
+    a.unlinked = false;
+    a.idle_ms = PWR_STANDBY_OFF_MS;
+    a.unlinked_ms = PWR_UNLINKED_OFF_MS;
+    assert(pwr_full_off_left(&a) == PWR_FULL_OFF_MS - PWR_STANDBY_OFF_MS);
+    assert(!pwr_unlinked_off_due(&a));
+    a.unlinked = true;
+    assert(pwr_full_off_left(&a) == 0); // off at once
+
+    // awake (keys pressed: idle short) but unlinked for 15 min: off
+    a.idle_ms = 100;
+    a.unlinked_ms = PWR_UNLINKED_OFF_MS - 1;
+    assert(!pwr_unlinked_off_due(&a));
+    a.unlinked_ms = PWR_UNLINKED_OFF_MS;
+    assert(pwr_unlinked_off_due(&a));
+    assert(!pwr_auto_off_due(&a)); // not a deep sleep rule
+    a.unlinked = false; // USB power: never unlinked (hybrid_power.c)
+    assert(!pwr_unlinked_off_due(&a));
+    a.unlinked = true;
+    a.power_saving = false;
+    assert(!pwr_unlinked_off_due(&a)); // SW6 ON: never
+}
+
 static void test_empty_off(void) {
     uint16_t steps = 0;
     for (uint16_t i = 1; i < PWR_EMPTY_OFF_STEPS; i++) assert(!pwr_empty_off_step(&steps, PWR_BATT_EMPTY, false));
@@ -156,7 +222,70 @@ static void test_empty_off(void) {
     assert(steps == 0);
 }
 
+/* Mouse fork: off 4 h after the last key press, whichever rule started the deep sleep */
+static void test_full_off(void) {
+    assert(PWR_FULL_OFF_MS == 14400000UL);
+    assert(PWR_FULL_OFF_MS > PWR_IDLE_OFF_MS); // the deep sleep always comes first
+    pwr_auto_t a = {.power_saving = true};
+    a.idle_ms = PWR_IDLE_OFF_MS;
+    assert(pwr_full_off_left(&a) == 3UL * 60UL * 60UL * 1000UL); // 60 min rule: 3 h asleep
+    a.idle_ms = PWR_PAIRING_OFF_MS;
+    assert(pwr_full_off_left(&a) == PWR_FULL_OFF_MS - PWR_PAIRING_OFF_MS);
+    a.idle_ms = PWR_STANDBY_OFF_MS;
+    assert(pwr_full_off_left(&a) == PWR_FULL_OFF_MS - PWR_STANDBY_OFF_MS);
+    a.idle_ms = PWR_FULL_OFF_MS - 1;
+    assert(pwr_full_off_left(&a) == 1);
+    a.idle_ms = PWR_FULL_OFF_MS;
+    assert(pwr_full_off_left(&a) == 0); // off at once
+    a.idle_ms = UINT32_MAX;
+    assert(pwr_full_off_left(&a) == 0);
+
+    // 5 %: jiggle, auto click and key turbo stop, on batteries only
+    assert(!pwr_repeats_stop(0, false));
+    assert(!pwr_repeats_stop(1, false)); // 15 %: still run
+    assert(pwr_repeats_stop(2, false));
+    assert(pwr_repeats_stop(PWR_BATT_EMPTY, false));
+    assert(!pwr_repeats_stop(2, true));
+    assert(!pwr_repeats_stop(PWR_BATT_EMPTY, true));
+    assert(pwr_batt_percent(PWR_REPEATS_STOP_LEVEL, false) == 5);
+}
+
+/* mouse fork: the power module's LEDs over the board's / Mouse Lock's, and the end of its blinks */
+static void test_leds_overlay(void) {
+    bool was = false, blue, orange;
+    pwr_leds_t l = {0};
+    blue = true; orange = false; /* nothing of its own: the colours pass, nothing ended */
+    assert(!pwr_leds_overlay(&l, &was, &blue, &orange) && blue && !orange && !was);
+    l.blue_busy = l.blue_on = true; /* slot blink: over a background orange (Mouse Lock, Caps Lock) */
+    blue = false; orange = true;
+    assert(!pwr_leds_overlay(&l, &was, &blue, &orange) && blue && !orange && was);
+    l.blue_on = false; /* its dark phase: both dark */
+    blue = true; orange = true;
+    assert(!pwr_leds_overlay(&l, &was, &blue, &orange) && !blue && !orange);
+    l.blue_busy = false; /* over: ended once */
+    blue = false; orange = true;
+    assert(pwr_leds_overlay(&l, &was, &blue, &orange) && orange && !blue && !was);
+    assert(!pwr_leds_overlay(&l, &was, &blue, &orange));
+    l.orange_busy = l.orange_on = true; /* forget blink: orange, blue off */
+    blue = true; orange = false;
+    assert(!pwr_leds_overlay(&l, &was, &blue, &orange) && orange && !blue);
+    l.orange_busy = false;
+    assert(pwr_leds_overlay(&l, &was, &blue, &orange));
+    l.update = true; l.update_on = true; /* an update alone: orange, but not a blink (no end) */
+    blue = true; orange = false;
+    assert(!pwr_leds_overlay(&l, &was, &blue, &orange) && orange && !blue);
+    l.update = false;
+    assert(!pwr_leds_overlay(&l, &was, &blue, &orange));
+    l.warn_busy = true; l.warn_on = false; l.orange_busy = true; l.orange_on = true; /* orange blink wins */
+    orange = false;
+    assert(!pwr_leds_overlay(&l, &was, &blue, &orange) && orange);
+    l.warn_busy = l.orange_busy = false;
+    assert(pwr_leds_overlay(&l, &was, &blue, &orange));
+}
+
 int main(void) {
+    test_leds_overlay();
+    test_full_off();
     test_empty_off();
     test_battery();
     test_debounce();
@@ -164,5 +293,7 @@ int main(void) {
     test_blink();
     test_warn();
     test_auto_off();
+    test_unlinked_off();
+    test_unlinked_pairing();
     return 0;
 }

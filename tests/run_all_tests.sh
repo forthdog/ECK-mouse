@@ -56,6 +56,29 @@ clang -Wall -Wextra -Wno-unused-variable -DconfigTICK_RATE_HZ=1000 \
 "${SCRIPT_DIR}/tests/test_via_keycodes"
 rm -f "${SCRIPT_DIR}/tests/test_via_keycodes"
 
+# Mouse keys (mousekey.c; reports recorded by the test)
+clang -std=c11 -Wall -Wextra -Werror -I "${SCRIPT_DIR}/tests/mocks" -I "${SCRIPT_DIR}/stm32/keys" \
+    -I "${SCRIPT_DIR}/stm32/usb" "${SCRIPT_DIR}/tests/test_mousekey.c" "${SCRIPT_DIR}/stm32/keys/mousekey.c" \
+    "${SCRIPT_DIR}/stm32/keys/repeat.c" \
+    -o "${SCRIPT_DIR}/tests/test_mousekey"
+"${SCRIPT_DIR}/tests/test_mousekey"
+rm -f "${SCRIPT_DIR}/tests/test_mousekey"
+
+# Key turbo (turbo.c; presses recorded by the test)
+clang -std=c11 -Wall -Wextra -Werror -I "${SCRIPT_DIR}/tests/mocks" -I "${SCRIPT_DIR}/stm32/keys" \
+    -I "${SCRIPT_DIR}/stm32/usb" "${SCRIPT_DIR}/tests/test_turbo.c" "${SCRIPT_DIR}/stm32/keys/turbo.c" \
+    "${SCRIPT_DIR}/stm32/keys/repeat.c" \
+    -o "${SCRIPT_DIR}/tests/test_turbo"
+"${SCRIPT_DIR}/tests/test_turbo"
+rm -f "${SCRIPT_DIR}/tests/test_turbo"
+
+# Mouse lock in keyboard.c (keyboard.c and mousekey.c with stubs)
+clang -std=c11 -Wall -Wextra -Werror -I "${SCRIPT_DIR}/tests/mocks" -I "${SCRIPT_DIR}/stm32/app" -I "${SCRIPT_DIR}/stm32/keys" \
+    -I "${SCRIPT_DIR}/stm32/via" -I "${SCRIPT_DIR}/stm32/platform" -I "${SCRIPT_DIR}/stm32/ec" -I "${SCRIPT_DIR}/stm32/boards/hhkb" -I "${SCRIPT_DIR}/stm32/usb" \
+    "${SCRIPT_DIR}/tests/test_keyboard_lock.c" -o "${SCRIPT_DIR}/tests/test_keyboard_lock"
+"${SCRIPT_DIR}/tests/test_keyboard_lock"
+rm -f "${SCRIPT_DIR}/tests/test_keyboard_lock"
+
 # USB report routing (app_usb_tinyusb.c with FreeRTOS/TinyUSB mocks)
 clang -std=c11 -Wall -Wextra -Werror -I "${SCRIPT_DIR}/tests/usb_mocks" -I "${SCRIPT_DIR}/stm32/usb" \
     -I "${SCRIPT_DIR}/stm32/app" -I "${SCRIPT_DIR}/stm32/platform" -I "${SCRIPT_DIR}/stm32/boards/hhkb" \
@@ -72,7 +95,9 @@ STM32_DIR="${SCRIPT_DIR}/stm32"
 MODULE_SRC_DIR="$(mktemp -d)"
 trap 'rm -rf "$MODULE_SRC_DIR"' EXIT
 cp "${STM32_DIR}/boards/hhkb/dip_modes.c" "${STM32_DIR}/platform/indicators_system.c" \
-    "${STM32_DIR}/via/eck_keymap_storage.c" "${STM32_DIR}/hybrid/hybrid_power_logic.c" "$MODULE_SRC_DIR"
+    "${STM32_DIR}/via/eck_keymap_storage.c" "${STM32_DIR}/hybrid/hybrid_power_logic.c" \
+    "${STM32_DIR}/platform/indicators_system_fork.inc" "${STM32_DIR}/hybrid/hybrid_power_logic_fork.inc" \
+    "$MODULE_SRC_DIR" # mouse fork: + their includes
 clang -std=c11 -Wall -Wextra -Werror -O2 -I "${STM32_DIR}/ec" \
     "${STM32_DIR}/ec/rapid_trigger.c" "${ECK_TEST_DIR}/test_rapid_trigger.c" \
     -o "${ECK_TEST_DIR}/test_rapid_trigger"
@@ -82,6 +107,10 @@ clang -std=c11 -Wall -Wextra -Werror -I "${STM32_DIR}/via" \
     "${ECK_TEST_DIR}/test_settings_storage_guard.c" -o "${ECK_TEST_DIR}/test_settings_storage_guard"
 "${ECK_TEST_DIR}/test_settings_storage_guard"
 rm -f "${ECK_TEST_DIR}/test_settings_storage_guard"
+clang -std=c11 -Wall -Wextra -Werror -I "${STM32_DIR}/hybrid" -I "${STM32_DIR}/../common" \
+    "${ECK_TEST_DIR}/test_update_gate_fork.c" -o "${ECK_TEST_DIR}/test_update_gate_fork" # mouse fork
+"${ECK_TEST_DIR}/test_update_gate_fork"
+rm -f "${ECK_TEST_DIR}/test_update_gate_fork"
 clang -std=c11 -Wall -Wextra -Werror -I "${ECK_MOCKS_DIR}" -I "$MODULE_SRC_DIR" -I "${STM32_DIR}/platform" -I "${STM32_DIR}/boards/hhkb" \
     "${ECK_TEST_DIR}/test_dip_modes.c" -o "${ECK_TEST_DIR}/test_dip_modes"
 "${ECK_TEST_DIR}/test_dip_modes"

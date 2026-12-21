@@ -5,6 +5,7 @@
 #include "app_usb_hid.h"
 #include "task.h"
 #include "rom_dfu.h"
+#include "hybrid_ble_fork.h" /* mouse fork: USB updates need the update chord */
 #include "stm32l0xx.h"
 
 void hybrid_early_init(void) {
@@ -60,7 +61,8 @@ void hybrid_hardware_init(void) {
 /* ST's USB DFU loader: tools/hybrid_update.py writes ECK (and stock) through it.
  * Refused on batteries (it needs USB power) and on an unknown ROM: the keyboard keeps running. */
 bool board_bootloader_jump(void) {
-    if (!s_battery_mode) (void)rom_dfu_enter(); /* returns only on an unknown ROM */
+    /* mouse fork: not without the update chord (hybrid_ble_fork.h); refused, the keyboard keeps running */
+    if (!s_battery_mode && hybrid_update_allowed()) (void)rom_dfu_enter(); /* returns only on an unknown ROM */
     return true;
 }
 

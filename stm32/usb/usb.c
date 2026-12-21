@@ -215,3 +215,4 @@ void usb_process_key_with_modifiers(uint8_t mod_mask, uint8_t keycode, bool pres
     }
 }
 
+#include "usb_fork.inc" /* mouse fork: mouse reports */

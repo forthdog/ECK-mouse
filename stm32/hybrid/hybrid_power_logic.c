@@ -127,4 +127,5 @@ bool pwr_auto_off_due(const pwr_auto_t *a) {
     if (a->pairing && min_u32(a->idle_ms, a->pairing_ms) >= PWR_PAIRING_OFF_MS) return true;
     return a->standby && !a->pairing && min_u32(a->idle_ms, a->standby_ms) >= PWR_STANDBY_OFF_MS;
 }
+#include "hybrid_power_logic_fork.inc" /* mouse fork */
 #endif

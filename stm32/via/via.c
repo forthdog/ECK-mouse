@@ -134,6 +134,8 @@ uint16_t to_via_keycode(uint32_t key) {
         return (uint16_t)key;
     if (key >= 0xC0 && key <= 0xDF)
         return 0x7700 + (key - 0xC0);
+    if ((key & 0xFF000000) == KIND_MOUSE)
+        return (uint16_t)(key & 0xFF);
     if ((key & 0xFF000000) == KIND_MO)
         return 0x5220 | (key & 0xFF);
     if ((key & 0xFF000000) == KIND_TG)
@@ -188,8 +190,8 @@ uint32_t from_via_keycode(uint16_t via_key) {
     if (via_key >= 0x7700 && via_key <= 0x771F)
         return 0xC0 + (via_key - 0x7700);
 
-    if (via_key >= 0x00CD && via_key <= 0x00DF)
-        return K_NULL; // mouse keys: no mouse report
+    if (via_key >= VIA_MOUSE_FIRST && via_key <= VIA_MOUSE_LAST)
+        return KIND_MOUSE | via_key; // mouse keys (keys/mousekey.c)
     if (via_key == VIA_KC_SYSTEM_POWER)
         return K_POWER;
     for (size_t i = 0; i < sizeof(via_consumer_keys) / sizeof(via_consumer_keys[0]); i++)

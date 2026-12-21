@@ -14,6 +14,7 @@
 #include "hybrid_ble.h"
 #include "hybrid_power.h"
 #endif
+#include "indicators_system_fork.inc" /* mouse fork: mouse lock, key turbo, jiggle, Globe LEDs */
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -78,15 +79,20 @@ static TickType_t blink_timeout(TickType_t now, TickType_t timeout) {
 TickType_t keyboard_platform_timeout(void) {
     TickType_t now = xTaskGetTickCount(), phase = pdMS_TO_TICKS(125);
     TickType_t led = phase - now % phase, power = hybrid_power_timeout(now);
+    led = fork_led_timeout(now, led); /* mouse fork */
     return blink_timeout(now, power < led ? power : led);
 }
 #else
-TickType_t keyboard_platform_timeout(void) { return blink_timeout(xTaskGetTickCount(), pdMS_TO_TICKS(250)); }
+TickType_t keyboard_platform_timeout(void) {
+    TickType_t now = xTaskGetTickCount();
+    return blink_timeout(now, fork_led_timeout(now, pdMS_TO_TICKS(250))); /* mouse fork */
+}
 #endif
 void keyboard_platform_tick(TickType_t now) {
 #ifdef HHKB_HYBRID
     hybrid_power_tick(now);
 #endif
+    fork_platform_tick(now); /* mouse fork: no host, no lock, turbo or jiggle */
     bool heartbeat = ((now / pdMS_TO_TICKS(500)) & 1U) != 0;
 #ifndef HHKB_HYBRID
     bool mounted = tud_mounted();
@@ -118,11 +124,13 @@ void keyboard_platform_tick(TickType_t now) {
         }
         lit[i] = on && !suspended;
     }
+    bool fork_shown = fork_leds(now, lit, suspended); /* mouse fork: lock, turbo, Globe */
     bool blink, blinking = blink_state(now, &blink);
     if (blinking) lit[BOARD_NOTIFY_LED] = blink;
 #ifdef HHKB_HYBRID
     hybrid_power_leds(&lit[0], &lit[1]); /* PA8 blue, PA9 orange; orange wins */
 #endif
+    fork_jiggle_leds(now, lit, suspended, fork_shown); /* mouse fork */
 #ifdef BOARD_NOTIFY_SOLO
     if (blinking) {
         board_leds_notify(blink);

@@ -4,6 +4,8 @@
 
 Open firmware for electrostatic-capacitive (Topre) keyboards built on the STM32L072. It runs on the keyboard's own controller and installs over USB: no soldering, no hardware changes.
 
+**ECK-mouse** is a fork of [ECK](https://github.com/jlpoltrack/ECK) with mouse keys, a mouse lock, key turbo and jiggle for the ANSI Hybrid, used on an HHKB Professional Hybrid Type-S, white (`PD-KB800WS`): [what it adds, its key layout and LED patterns](#this-fork-mouse-keys). Its keyboard firmware updates over USB only ([why](#bluetooth-updates-in-this-fork)).
+
 ## Supported keyboards
 
 | Keyboard | Status | Install |
@@ -23,7 +25,7 @@ Model numbers, what isn't supported (HHKB Pro 2, Studio) and why: [docs/models.m
 - **[Vial](docs/vial.md)** on every keyboard, no definition file needed: keymap, macros, tap dance, combos, key overrides, Caps Word, one-shot keys, QMK settings.
 - **[VIA](docs/via.md)** with the **HHKB Settings** menu (tap-hold, calibration, Rapid Trigger, LEDs): press Fn + Ctrl + V to switch to VIA mode until the next restart.
 - Mod-Tap and Layer-Tap, two base/Fn layer pairs, assignable LEDs, stock DIP switch behaviour on the HHKB.
-- **Hybrid:** Bluetooth LE with four host slots on Nordic's S132 SoftDevice ([`nrf52/`](nrf52/README.md)), the stock key combinations, VIA and Vial over Bluetooth ([VIA](docs/via.md)), firmware updates over Bluetooth ([updates](docs/hybrid-update.md#2-updating-eck)), and much lower battery drain ([below](#hybrid-battery-life)).
+- **Hybrid:** Bluetooth LE with four host slots on Nordic's S132 SoftDevice ([`nrf52/`](nrf52/README.md)), the stock key combinations, VIA and Vial over Bluetooth ([VIA](docs/via.md)), firmware updates over Bluetooth for the nRF52 only in this fork ([why](#bluetooth-updates-in-this-fork)), and much lower battery drain ([below](#hybrid-battery-life)).
 
 Full feature list and day-to-day use: [docs/overview.md](docs/overview.md). Open work: [docs/deferred.md](docs/deferred.md).
 
@@ -31,7 +33,7 @@ Full feature list and day-to-day use: [docs/overview.md](docs/overview.md). Open
 
 ### Web flasher
 
-**<https://jlpoltrack.github.io/ECK/>** (Chrome or Edge on a desktop, for WebHID and WebUSB). It carries the latest release, with one tab for the HHKB and one for the Realforce R3S. Click **Connect keyboard** and it offers what fits your keyboard: first install from stock (on the Hybrid, followed by ECK's boot stub, which enables USB updates and recovery), updates and settings backup on the Hybrid and the R3S, the SW6 reinstall steps on a Classic, and recovery for a Hybrid or R3S that doesn't start. On the R3S, an update with Topre's own `.rfb` (Advanced) puts the stock firmware back.
+**<https://forthdog.github.io/ECK-mouse/>** (Chrome or Edge on a desktop, for WebHID and WebUSB). It carries the latest release, with one tab for the HHKB and one for the Realforce R3S. Click **Connect keyboard** and it offers what fits your keyboard: first install from stock (on the Hybrid, followed by ECK's boot stub, which enables USB updates and recovery), updates and settings backup on the Hybrid and the R3S, the SW6 reinstall steps on a Classic, and recovery for a Hybrid or R3S that doesn't start. On the R3S, an update with Topre's own `.rfb` (Advanced) puts the stock firmware back.
 
 Tested on a Hybrid running ECK: keyboard and Bluetooth updates (over USB, and both over Bluetooth in Chrome on a Mac), settings backup and restore, both recovery buttons. First install from stock firmware is not yet tested on an HHKB. On the R3S, the flasher's code passed install from stock, update, backup, restore and the return to stock on the owner's keyboard (driven from Node by `tools/web_bench/bench.mjs`); its buttons haven't been clicked through in Chrome with an R3S yet.
 
@@ -61,7 +63,7 @@ Stock firmware is either on (5.1 mA idle on batteries) or off. On batteries, ECK
 | Active | In use | 4.3 mA | |
 | Idle | 5 s without a key (Bluetooth) | 1.50 mA | Any key |
 | Deep sleep | 60 min without a key (SW6 OFF), 10 min pairing, 1 min without reaching the host | 0.33 mA | Any key (not typed), switch or USB |
-| Off | Power switch held 2 s | 0.20 mA (stock 0.20 mA) | Switch held 1 s, or USB |
+| Off | Power switch held 2 s; mouse fork (SW6 OFF): also 4 h after the last key press, or 15 min without a Bluetooth link, on batteries (`PWR_FULL_OFF_MS`, `PWR_UNLINKED_OFF_MS`); orange 1 s at every power-off | 0.20 mA (stock 0.20 mA) | Switch held 1 s, or USB |
 
 A day of 2 h typing, 6 h idle and 16 h asleep comes to roughly 2-3 months on two AA cells (estimate). Details: [overview](docs/overview.md#hybrid-use), [measurements](docs/hybrid-hardware.md#5-power).
 
@@ -97,6 +99,33 @@ Options, CI and releases: [docs/build.md](docs/build.md).
 | `tools/` | `.hfb` builder, flashers, Hybrid updater, build hash check, web bundler; `tools/bench/` (bench measurements), `tools/r3s/` (R3S flasher and analysis) |
 | `web/` | Web flasher |
 | `tests/` | Host unit tests (C and Python) |
+
+Mouse fork: its own code sits in `*_fork.inc` / `*_fork.h` files beside the upstream files they extend (and in `stm32/keys/mousekey.c`, `turbo.c`, `repeat.c`); upstream files only carry the `#include` and hook calls, marked `mouse fork`, so upstream merges touch few lines.
+
+## This fork: mouse keys
+
+This firmware is ECK with a mouse fork for the ANSI Hybrid: mouse keys, the mouse lock (with latch and auto click), mouse jiggle, key turbo and a Globe key. The fork's owner uses it on an **HHKB Professional Hybrid Type-S, white, ANSI (`PD-KB800WS`)**; every ANSI Hybrid runs the same `hybrid` build ([models](docs/models.md)). The default keymap (from claude.138) holds the mouse keys: Space is SpaceFn (tap Space, hold Fn), right Alt is Globe (right Alt outside Mac mode), and the Fn layer has the mouse keys, Lock on/off, key turbo and jiggle, with volume and Eject on Z X C V. Vial can change any of them (Mouse keys and User tabs); a keyboard that already holds a keymap keeps it until Vial's reset. Every rule and timing: [Vial](docs/vial.md). The stock pictures still apply: [layers](docs/layers.svg), [DIP switches](docs/dip-switches.svg), [LED patterns](docs/led-patterns.svg) (JIS: [layers](docs/layers-jis.svg), [DIP switches](docs/dip-switches-jis.svg); R3S: [LEDs](docs/r3s-leds.svg)).
+
+The default mouse keys and the mouse lock (`tools/gen_mouse_svg.py`):
+
+<p align="center"><img src="docs/mouse-layout.svg" alt="Fn layer with the mouse keys, and the keys that work in the mouse lock" width="700"></p>
+
+The fork's LED patterns:
+
+<p align="center"><img src="docs/mouse-led-patterns.svg" alt="LED patterns of the mouse lock, auto click, key turbo, jiggle and power-off" width="700"></p>
+
+**USB and Bluetooth IDs** are ECK's own on every board: `CAFE:4010` HHKB, `CAFE:4011` R3S, `CAFE:4012` JIS, over USB and in the nRF52's Bluetooth PnP ID. The tools find keyboards by product string (USB) or by the `CAFE` vendor ID (Bluetooth). Globe sends AC Next Keyboard Layout Select (`0x29D`), which macOS takes as its Globe key; macOS ignores Globe + arrow keys from it.
+
+**Firmware updates need the chord** on the keyboard first (Fn + Ctrl + U, two orange blinks), over USB too: [updates](docs/hybrid-update.md#2-updating-eck).
+
+### Bluetooth updates in this fork
+
+The keyboard (STM32) firmware can't be updated over Bluetooth: use USB. The Bluetooth (nRF52) firmware still updates over Bluetooth with `hybrid_update.py nrf --bluetooth`, but not from the web flasher, whose **Update over Bluetooth** does the STM32 first and stops there.
+
+- **Why:** a Bluetooth update stages the new STM32 image in Bank 1, above the boot stub and below the install header at `0x0800FF80`, which leaves room for 61,312 bytes (`STAGE_MAX` = `0xEF80`, `stm32/hybrid/bank1_stage.h`). The boot stub then copies it to Bank 2. With the mouse fork the STM32 image is about 62,400 bytes, over that limit by about 1 KB. Over USB, ST's DFU loader writes Bank 2 directly, which has room for the whole image.
+- **What you see:** `hybrid_update.py stm32 --bluetooth` stops with "the STM32 image is N bytes; Bluetooth staging holds 61312", and the web flasher's **Update over Bluetooth** with "the keyboard firmware is N bytes; Bluetooth updates hold 61312". Nothing is written, and the keyboard keeps its firmware (the web flasher then skips the nRF52 too).
+- **What to do:** plug in USB, press Fn + Ctrl + U, then `hybrid_update.py stm32 build/hybrid/eck_hybrid.hfb` (or the web flasher's USB update).
+- **Not a fix:** the limit is set by the boot stub that keyboards already have installed (it reads `STAGE_MAX` and the header at `0x0800FF80`), so raising it would need a new boot stub on every keyboard and less space for it. Bluetooth updates for the STM32 would come back only if the image shrinks below 61,312 bytes.
 
 ## Origin and licence
 

@@ -32,7 +32,7 @@ Stock SW6 is power saving on every model (OFF: a key press doesn't wake the comp
 - **Without the switches:** Fn + Ctrl + W switches between Mac mode (two blinks of LED 0, blue on the Hybrid) and Win mode (one blink; HHK when SW1/SW2 select HHK). The change lasts until power-off and isn't sent to the host. The chord goes by key position (the Fn key, or the left ◇ with SW4; left Ctrl, or left Alt with the [Chord key](via.md#settings) setting; W), whatever the keymap holds there.
 - **VIA mode:** Fn + Ctrl + V switches between Vial and VIA mode (for VIA's HHKB Settings menu) until the keyboard restarts; LED 0 (blue on the Hybrid) blinks twice into VIA mode and once back to Vial. [Vial](vial.md#via-mode).
 
-The rest of the Fn layer (Caps Lock, volume, keypad, Power) is the same in every mode; Fn + Tab is Caps Lock.
+The rest of the Fn layer (Caps Lock, volume, keypad, Power) is the same in every mode; Fn + Tab is Caps Lock. Mouse fork (ANSI): the Fn layer holds the mouse keys instead of the keypad keys, volume and Eject sit on Z X C V ([mouse keys](mouse-layout.svg)), Space is SpaceFn and right Alt is Globe in Mac mode (right Alt otherwise). SW5 swaps only Alt and ◇ keycodes, so with SW5 ON the right ◇ becomes Alt and the Globe key stays as it is.
 
 ![Default layers and chords](layers.svg)
 

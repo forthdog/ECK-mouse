@@ -1,7 +1,7 @@
 #!/bin/sh
 # Refuses a push carrying commits or tags whose emails aren't the GitHub noreply address (AGENTS.md).
 # Install once per clone: git config core.hooksPath tools/git_hooks
-ok='41841496+jlpoltrack@users.noreply.github.com'
+ok='forthkimo@yahoo.com.tw'
 zero=0000000000000000000000000000000000000000
 bad=0
 while read -r _ local_sha _ remote_sha; do

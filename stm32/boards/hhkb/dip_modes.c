@@ -25,6 +25,11 @@ static uint8_t s_mode;     /* current mode; Fn+Ctrl+W changes it until power-off
 
 static bool dip_on(dip_switch_num_t sw) { return (s_dips >> sw) & 1U; }
 
+/* The Globe key is Globe in Mac mode (SW2, or Fn+Ctrl+W) and right Alt in Win and HHK mode
+ * (owner, 2026-12-05; was nothing). Mapped at the press, so its release matches even if the mode
+ * changes while it is held. */
+static uint32_t globe_key(void) { return s_mode == MODE_MAC ? K_GLOBE : K_RALT; }
+
 #ifndef HHKB_JIS
 static uint32_t swap_alt_gui(uint32_t key) {
     if (!dip_on(DIP_SW5)) return key;
@@ -46,6 +51,7 @@ static uint32_t when(bool on, uint32_t key, uint32_t stock, uint32_t changed) {
 }
 
 uint32_t dip_modes_map_key(uint8_t row, uint8_t col, uint32_t key) {
+    if (key == K_GLOBE) return globe_key();
     bool fn = (layers_get_state() & FN_LAYERS) != 0;
     bool mac = s_mode == MODE_MAC, sw4 = dip_on(DIP_SW4), sw5 = dip_on(DIP_SW5);
     switch (keyboard_get_flat_key_index(row, col)) {
@@ -70,6 +76,7 @@ uint32_t dip_modes_map_key(uint8_t row, uint8_t col, uint32_t key) {
 }
 #else
 uint32_t dip_modes_map_key(uint8_t row, uint8_t col, uint32_t key) {
+    if (key == K_GLOBE) return globe_key();
     uint16_t layers = layers_get_state();
     bool fn = (layers & FN_LAYERS) != 0;
     switch (keyboard_get_flat_key_index(row, col)) {

@@ -13,7 +13,7 @@
 
 #define BLE_LINK_FRAME_LEN 32U
 #define BLE_LINK_DATA_MAX  27U
-#define BLE_LINK_VERSION   9U
+#define BLE_LINK_VERSION   10U
 
 #define BLE_LINK_MAGIC_TO_NRF 0xA5U
 #define BLE_LINK_MAGIC_TO_STM 0x5AU
@@ -29,7 +29,9 @@ enum {
     BLE_LINK_RAW = 6,      /* v8: VIA reply, data[0] = request id << 1 | half, data[1..16] = 16 bytes */
     BLE_LINK_PULL = 7,     /* v9: data[0..2] offset (u24) into a staged STM32 image, or BLE_LINK_PULL_INFO;
                             * the nRF52 answers the next exchange with a BLE_LINK_DATA frame */
+    BLE_LINK_MOUSE = 8,    /* v10 (mouse fork): 5-byte mouse report: buttons 1-5, X, Y, wheel, pan (int8 each) */
 };
+#define BLE_LINK_MOUSE_LEN 5U
 
 /* v9 STM32 images staged over Bluetooth. Status data[26]: BLE_LINK_STM_READY = an image waits to be
  * pulled, BLE_LINK_STM_RESTART = restart into the boot stub, which installs it. */

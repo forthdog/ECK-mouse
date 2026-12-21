@@ -66,17 +66,21 @@
 
 #define KB_REPORT_LEN 8
 #define CONSUMER_REPORT_LEN 2
+#define MOUSE_REPORT_LEN BLE_LINK_MOUSE_LEN
 #define REPORT_KB 0
 #define REPORT_CONSUMER 1
+#define REPORT_MOUSE 2
 #define REPORT_ID_KB 1
 #define REPORT_ID_CONSUMER 2
+#define REPORT_ID_MOUSE 3
 #define OUTPUT_REPORT_LEN 1
 
 /* VIA raw HID: its own HID service, appended last (bonded hosts keep their handles), so its
  * reports carry no report ID, as on USB. */
 #define RAW_REPORT_LEN BLE_LINK_RAW_LEN
 
-BLE_HIDS_DEF(m_hids, NRF_SDH_BLE_TOTAL_LINK_COUNT, KB_REPORT_LEN, CONSUMER_REPORT_LEN, OUTPUT_REPORT_LEN);
+BLE_HIDS_DEF(m_hids, NRF_SDH_BLE_TOTAL_LINK_COUNT, KB_REPORT_LEN, CONSUMER_REPORT_LEN, MOUSE_REPORT_LEN,
+             OUTPUT_REPORT_LEN);
 BLE_HIDS_DEF(m_raw, NRF_SDH_BLE_TOTAL_LINK_COUNT, RAW_REPORT_LEN, RAW_REPORT_LEN);
 /* Firmware updates: a third HID service, appended last, with 244-byte output reports (MTU 247 - 3):
  * the Mac acknowledges each HID write, one per two connection events, so report size sets the speed. */
@@ -185,6 +189,8 @@ static bool queue_push(uint8_t index, const uint8_t *data, uint8_t len) {
     m_q_count++;
     return true;
 }
+
+#include "main_fork.inc" /* mouse fork: mouse reports join a waiting one */
 
 static void queue_drain(void) {
     while (m_q_count && m_conn_handle != BLE_CONN_HANDLE_INVALID) {
@@ -558,6 +564,7 @@ static void disconnect(void) {
     m_q_count = 0; /* the host's final state is "nothing pressed" */
     (void)queue_push(REPORT_KB, none, KB_REPORT_LEN);
     (void)queue_push(REPORT_CONSUMER, none, CONSUMER_REPORT_LEN);
+    (void)queue_push(REPORT_MOUSE, none, MOUSE_REPORT_LEN);
     m_disc_pending = true;
     m_disc_force = false;
     APP_ERROR_CHECK(app_timer_start(m_disc_timer, APP_TIMER_TICKS(DISC_RELEASE_MS), NULL));
@@ -689,6 +696,9 @@ static bool frame_handle(const ble_link_frame_t *f) {
         if (f->len != CONSUMER_REPORT_LEN) return true;
         return !m_secured || m_disc_pending || bupd_active() ||
                queue_push(REPORT_CONSUMER, f->data, CONSUMER_REPORT_LEN);
+    case BLE_LINK_MOUSE:
+        if (f->len != MOUSE_REPORT_LEN) return true;
+        return !m_secured || m_disc_pending || bupd_active() || queue_push_mouse(f->data);
     case BLE_LINK_BATTERY:
         if (f->len == 1) battery_update(f->data[0]);
         return true;
@@ -1062,6 +1072,7 @@ static void gap_init(void) {
     APP_ERROR_CHECK(nrf_ble_gatt_init(&m_gatt, NULL));
 }
 
+#define HID_VENDOR_ID 0xCAFE
 #ifdef ECK_JIS
 #define HID_PRODUCT_ID 0x4012 /* the JIS keyboard's USB IDs and country code (Japan), as PFU's JIS image */
 #else
@@ -1070,7 +1081,7 @@ static void gap_init(void) {
 
 static void dis_init(void) {
     ble_dis_init_t init;
-    ble_dis_pnp_id_t pnp = {.vendor_id_source = 0x02, .vendor_id = 0xCAFE, .product_id = HID_PRODUCT_ID,
+    ble_dis_pnp_id_t pnp = {.vendor_id_source = 0x02, .vendor_id = HID_VENDOR_ID, .product_id = HID_PRODUCT_ID,
                             .product_version = 0x0001}; /* same IDs as ECK's USB device */
     memset(&init, 0, sizeof(init));
     ble_srv_ascii_to_utf8(&init.manufact_name_str, MANUFACTURER_NAME);
@@ -1106,8 +1117,22 @@ static void hids_init(void) {
         0x85, REPORT_ID_CONSUMER,
         0x15, 0x00, 0x26, 0xFF, 0x03, 0x19, 0x00, 0x2A, 0xFF, 0x03, 0x75, 0x10, 0x95, 0x01, 0x81, 0x00,
         0xC0,
+        /* Mouse (mouse keys), as ECK's USB report ID 3 (TinyUSB's mouse layout) */
+        0x05, 0x01, 0x09, 0x02, 0xA1, 0x01,       /* Mouse collection */
+        0x85, REPORT_ID_MOUSE,
+        0x09, 0x01, 0xA1, 0x00,                   /* Pointer, physical */
+        0x05, 0x09, 0x19, 0x01, 0x29, 0x05,       /* buttons 1-5 */
+        0x15, 0x00, 0x25, 0x01, 0x95, 0x05, 0x75, 0x01, 0x81, 0x02,
+        0x95, 0x01, 0x75, 0x03, 0x81, 0x01,       /* padding */
+        0x05, 0x01, 0x09, 0x30, 0x09, 0x31,       /* X, Y: -127..127, relative */
+        0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x02, 0x81, 0x06,
+        0x09, 0x38,                               /* wheel */
+        0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x01, 0x81, 0x06,
+        0x05, 0x0C, 0x0A, 0x38, 0x02,             /* AC Pan */
+        0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x01, 0x81, 0x06,
+        0xC0, 0xC0,
     };
-    static ble_hids_inp_rep_init_t inputs[2];
+    static ble_hids_inp_rep_init_t inputs[3];
     static ble_hids_outp_rep_init_t outputs[1];
     memset(inputs, 0, sizeof(inputs));
     memset(outputs, 0, sizeof(outputs));
@@ -1116,7 +1141,9 @@ static void hids_init(void) {
     inputs[REPORT_KB].rep_ref.report_id = REPORT_ID_KB;
     inputs[REPORT_CONSUMER].max_len = CONSUMER_REPORT_LEN;
     inputs[REPORT_CONSUMER].rep_ref.report_id = REPORT_ID_CONSUMER;
-    for (int i = 0; i < 2; i++) {
+    inputs[REPORT_MOUSE].max_len = MOUSE_REPORT_LEN;
+    inputs[REPORT_MOUSE].rep_ref.report_id = REPORT_ID_MOUSE;
+    for (int i = 0; i < 3; i++) {
         inputs[i].rep_ref.report_type = BLE_HIDS_REP_TYPE_INPUT;
         inputs[i].sec.cccd_wr = SEC_JUST_WORKS;
         inputs[i].sec.rd = SEC_JUST_WORKS;
@@ -1133,7 +1160,7 @@ static void hids_init(void) {
     init.evt_handler = on_hids_evt;
     init.error_handler = error_handler;
     init.is_kb = true;
-    init.inp_rep_count = 2;
+    init.inp_rep_count = 3;
     init.p_inp_rep_array = inputs;
     init.outp_rep_count = 1;
     init.p_outp_rep_array = outputs;

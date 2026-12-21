@@ -535,6 +535,13 @@ bool USB_HID_SendConsumerReport(uint16_t usage) {
     s_last_consumer_report = usage;
     return true;
 }
+static USB_HID_MouseReport_TypeDef s_last_mouse_report;
+static size_t s_mouse_report_count = 0;
+bool USB_HID_SendMouseReport(const USB_HID_MouseReport_TypeDef *report) {
+    s_last_mouse_report = *report;
+    s_mouse_report_count++;
+    return true;
+}
 
 #include "usb.h"
 #include "usb.c"
@@ -622,6 +629,23 @@ static void test_usb_matrix_batch(void) {
     usb_process_modifiers(MOD_LSHIFT, true);
     assert(s_send_report_count == 5);
     assert(s_last_sent_report.Modifier == MOD_LSHIFT && s_last_sent_report.Keycodes[1] == 0);
+}
+
+/* A mouse report first sends any batched keys, so a key typed before a click reaches the host first. */
+static void test_usb_mouse_report(void) {
+    usb_init();
+    s_send_report_count = 0;
+    s_mouse_report_count = 0;
+    usb_process_batched_key(K_A, true);
+    assert(s_send_report_count == 0);
+    usb_process_mouse(0x01, 3, -4, 1, -1);
+    assert(s_send_report_count == 1 && s_last_sent_report.Keycodes[0] == K_A);
+    assert(s_mouse_report_count == 1);
+    assert(s_last_mouse_report.Buttons == 0x01 && s_last_mouse_report.X == 3 && s_last_mouse_report.Y == -4);
+    assert(s_last_mouse_report.Wheel == 1 && s_last_mouse_report.Pan == -1);
+    assert(sizeof(USB_HID_MouseReport_TypeDef) == 5); /* TinyUSB's mouse report layout */
+    usb_process_key(K_A, false);
+    printf("  ✓ Mouse report flushes batched keys first\n");
 }
 
 static bool report_has(uint8_t kc) {
@@ -728,6 +752,7 @@ int main(void) {
     printf("\n[3/3] Testing USB HID Zero-Queue subsystem...\n");
     test_usb_hid_reports_and_zero_queue();
     test_usb_matrix_batch();
+    test_usb_mouse_report();
     test_usb_shared_holds();
 
     printf("\n🎉 All C core unit tests passed successfully!\n\n");

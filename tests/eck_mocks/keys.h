@@ -15,6 +15,7 @@
 #define K_RALT 0xE6
 #define K_RGUI 0xE7
 #define K_EJCT (0x20000000U | 0xB8)
+#define K_GLOBE 0x7E05
 /* JIS keys (dip_modes.c under HHKB_JIS) */
 #define K_GRAV 0x35
 #define K_CAPS 0x39

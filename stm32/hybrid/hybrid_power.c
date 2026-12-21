@@ -191,6 +191,8 @@ static bool key_wake_scan(matrix_row_t prev[MATRIX_ROWS]) {
     return pressed;
 }
 
+#include "hybrid_power_fork.inc" /* mouse fork: off rules, orange on every off, repeats stop */
+
 /* Never returns: power-on is a reset, which also restarts the nRF52 (hybrid_ble.c link_boot). */
 __attribute__((noreturn)) static void enter_off(void) {
     __disable_irq();
@@ -228,6 +230,7 @@ __attribute__((noreturn)) static void enter_off(void) {
     /* ULP stops VREFINT in STOP; key wake keeps it for the ADC (~2 uA). */
     PWR->CR = (PWR->CR & ~(PWR_CR_PDDS | PWR_CR_ULP)) | PWR_CR_LPSDSR | PWR_CR_FWU | (key_wake ? 0U : PWR_CR_ULP);
     bool usb_was = usb_power(); /* off on USB power stays off until USB power comes back */
+    uint32_t asleep_ms = 0;     /* mouse fork: key wake, time asleep by LPTIM1 wakes */
     for (;;) {
         /* Manual p.7: power from a USB cable turns the keyboard on (level, not only the edge). */
         if (usb_power()) {
@@ -254,7 +257,9 @@ __attribute__((noreturn)) static void enter_off(void) {
                     if (first[r] & ~before[r] & keys[r]) NVIC_SystemReset(); /* on, with the 1 s blue */
                 }
             }
-            (void)hybrid_sleep_wake_after(KEY_WAKE_MS);
+            asleep_ms += KEY_WAKE_MS; /* mouse fork: 4 h / 15 min asleep: off (orange 1 s) */
+            if (asleep_ms >= s_full_off_left) key_wake = fork_full_off(lines);
+            else (void)hybrid_sleep_wake_after(KEY_WAKE_MS);
             if (!(EXTI->PR & (1U << SW_PIN))) continue;
         }
         if (wake_hold()) NVIC_SystemReset();
@@ -292,14 +297,15 @@ static void step(TickType_t now, bool usb) {
         if (!usb && level == PWR_BATT_EMPTY) {
             off_begin(now, EMPTY_ORANGE_MS); /* stock: empty on batteries refuses to start */
         } else if (!usb && s_cold && !s_sw_raw) { /* a switch held through the check turns it on */
-            s_quiet_off = true; /* stock (tested): batteries in -> off until the switch is held */
-            off_begin(now, 0);
+            /* stock (tested): batteries in -> off until the switch is held */
+            off_begin(now, OFF_ORANGE_MS); /* mouse fork: orange 1 s (stock dark) */
         } else {
             s_state = ST_ON;
         }
     } else if (s_state == ST_ON && pwr_empty_off_step(&s_empty_steps, level, usb)) {
         off_begin(now, EMPTY_ORANGE_MS); /* ran down to empty: same exit as the start-up check */
     }
+    fork_repeats_stop(now, level, usb); /* mouse fork: 5 % on batteries */
     if (s_host_rejected) {
         s_host_rejected = false;
         pwr_blink_start(&s_orange, 5, 2U); /* 0.2 s phases: unlike the battery and forget patterns */
@@ -317,6 +323,7 @@ static void auto_off_check(TickType_t now, bool usb) {
     if (pairing != s_was_pairing || usb) s_pairing_at = now;
     if (standby != s_was_standby || usb) s_standby_at = now;
     if (usb) s_key_at = now; /* time on USB power never counts towards an auto power-off */
+    bool unlinked = fork_auto_off_inputs(now, usb, flags, pairing); /* mouse fork */
     s_was_pairing = pairing;
     s_was_standby = standby;
     pwr_auto_t a = {
@@ -328,11 +335,7 @@ static void auto_off_check(TickType_t now, bool usb) {
         .pairing_ms = now - s_pairing_at,
         .standby_ms = now - s_standby_at,
     };
-    if (pwr_auto_off_due(&a)) {
-        s_key_wake = true; /* deep sleep: quiet, and any key wakes it */
-        s_quiet_off = true;
-        off_begin(now, 0);
-    }
+    fork_auto_off(now, unlinked, &a); /* mouse fork: deep sleep, then off (orange 1 s) */
 }
 
 void hybrid_power_tick(TickType_t now) {
@@ -348,7 +351,7 @@ void hybrid_power_tick(TickType_t now) {
             dip_pins_release(); /* all six were read once at start-up */
         }
         RCC->CSR |= RCC_CSR_RMVF;
-        s_step_at = s_key_at = s_pairing_at = s_standby_at = now;
+        s_step_at = s_key_at = s_pairing_at = s_standby_at = s_unlinked_at = now; /* mouse fork: + unlinked */
         pwr_batt_filter_init(&s_batt, batt_raw());
         /* A press held through boot (power-on, recovery) does nothing until released. */
         s_sw.state = s_switch.pressed = s_switch.fired = switch_raw();
@@ -395,12 +398,8 @@ void hybrid_power_leds(bool *blue, bool *orange) {
     if (s_state == ST_OFF) {
         *orange = !s_quiet_off;
     } else {
-        if (pwr_blink_busy(&s_blue)) *blue = s_blue_on;
-        /* updates: nRF52 orange 2 blinks/s; STM32 over Bluetooth solid, as in ST's loader and the stub */
-        if (hybrid_ble_update_active())
-            *orange = hybrid_ble_stm32_updating() || ((xTaskGetTickCount() / pdMS_TO_TICKS(250)) & 1U);
-        if (pwr_blink_busy(&s_warn.blink)) *orange = s_warn_on;
-        if (pwr_blink_busy(&s_orange)) *orange = s_orange_on;
+        fork_power_leds(blue, orange); /* mouse fork: pwr_leds_overlay (a blue blink darkens orange) */
+        return;
     }
     if (*orange) *blue = false; /* stock LED driver: one colour at a time, orange first */
 }

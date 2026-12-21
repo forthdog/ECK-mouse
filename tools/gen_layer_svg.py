@@ -36,7 +36,7 @@ def layout_keys(rows):
 # ---- keymap: the JIS block (#ifdef HHKB_JIS) and the ANSI one (#else) ----
 src = (ROOT / "stm32/boards/hhkb/default_keymap.h").read_text()
 jis_src, ansi_src = src.split("#ifdef HHKB_JIS", 1)[1].split("\n#else\n", 1)
-KEY = r"MO\(\w+\)|K_\w+|___"
+KEY = r"MO\(\w+\)|HT\(\w+, K_\w+\)|K_\w+|___"
 
 
 def ansi_layers():
@@ -67,7 +67,13 @@ NAMES = {"ESC": "Esc", "MINS": "-", "EQL": "=", "BKSL": "\\", "GRAV": "`", "TAB"
          "RGUI": "◇", "RALT": "Alt", "POWER": "Power", "INS": "Ins", "DEL": "Del", "CAPS": "Caps",
          "PSCR": "PrtSc", "SLCK": "ScrLk", "PAUS": "Pause", "UP": "↑", "DOWN": "↓", "LEFT": "←", "RGHT": "→",
          "VOLU": "Vol+", "VOLD": "Vol-", "MUTE": "Mute", "PAST": "*", "PSLS": "/", "PPLS": "+", "PMNS": "-",
-         "PENT": "Enter", "HOME": "Home", "END": "End", "PGUP": "PgUp", "PGDN": "PgDn"}
+         "PENT": "Enter", "HOME": "Home", "END": "End", "PGUP": "PgUp", "PGDN": "PgDn",
+         # mouse fork (docs/mouse-layout.svg)
+         "GLOBE": "Globe", "EJCT": "Eject", "MS_UP": "Ms ↑", "MS_DOWN": "Ms ↓", "MS_LEFT": "Ms ←",
+         "MS_RIGHT": "Ms →", "MS_BTN1": "Left\nclick", "MS_BTN2": "Right\nclick", "MS_BTN3": "Middle\nclick",
+         "MS_BTN4": "Back", "MS_BTN5": "Fwd", "MS_WH_UP": "Whl ↑", "MS_WH_DOWN": "Whl ↓", "MS_WH_LEFT": "Whl ←",
+         "MS_WH_RIGHT": "Whl →", "MS_ACCEL0": "Slow", "MOUSE_LOCK_ON": "Lock\non", "MOUSE_LOCK_OFF": "Lock\noff",
+         "KEY_TURBO": "Turbo", "MOUSE_JIGGLE": "Jiggle"}
 JIS_NAMES = {"INT3": "¥", "EQL": "^", "LBRC": "@", "RBRC": "[", "NUHS": "]", "QUOT": ":", "INT1": "ろ",
              "GRAV": "半角\n全角", "INT5": "無変換", "INT4": "変換", "INT2": "かな", "BSPC": "BS", "ENT": "Enter",
              "EJCT": "Eject", "RCTL": "Ctrl"}
@@ -82,6 +88,8 @@ GROUP_OF = {"POWER": "system", "CAPS": "system", "INS": "system", "DEL": "system
 def label(code, jis=False):
     if code.startswith("MO("):
         return "Fn"
+    if code.startswith("HT("):  # mouse fork: SpaceFn
+        return "Space (hold: Fn)"
     name = code[2:]
     if jis and name in JIS_NAMES:
         return JIS_NAMES[name]
@@ -91,7 +99,11 @@ def label(code, jis=False):
 def group(code):
     if code.startswith("MO("):
         return "fn"
+    if code.startswith("HT("):
+        return "key"
     name = code[2:]
+    if name.startswith(("MS_", "MOUSE_")) or name in ("KEY_TURBO", "GLOBE"):  # mouse fork
+        return "mouse"
     if re.fullmatch(r"F\d+", name):
         return "fkey"
     return GROUP_OF.get(name, "key")
@@ -115,8 +127,9 @@ GROUPS = {  # fill, text, legend
     "system": ("#e3d9f3", "#3d2766", "System / editing"), "key": ("#dde3ea", "#2b3640", "Other key"),
     "link": ("#cfe0f5", "#173a63", "Connection (Hybrid)"), "pair": ("#f8d4e4", "#6e1f45", "Pairing (Hybrid)"),
     "mode": ("#d3f0ec", "#14524a", "Mode toggle"), "mod": ("#ece4d4", "#4a3c22", "Modifier"),
+    "mouse": ("#f8d4e4", "#6e1f45", "Mouse fork"),
 }
-LEGEND = {1: ["fkey", "media", "nav", "keypad", "system"], 2: ["link", "pair", "mode"]}
+LEGEND = {1: ["fkey", "media", "nav", "keypad", "system", "mouse"], 2: ["link", "pair", "mode"]}
 
 U, PAD, LH = 44, 2, 56  # px per key unit, key gap, panel title height
 LINE = 17  # text line pitch
@@ -125,8 +138,9 @@ TITLES = ["Layer 0: base. Fn is held for layer 1",
           "Layer 1: Fn held. Blank keys fall through to layer 0",
           "Chords: hold Fn + Ctrl, then the key (never sent to the host)"]
 def notes(delete):
-    return [["Layers 2 and 3 (System 2) start as copies of 0 and 1. DIP switches can change some keys (see the DIP switch picture)."],
-            [],
+    return [["Layers 2 and 3 (System 2) start as copies of 0 and 1. DIP switches can change some keys (see the DIP switch picture)."]
+            + ([] if delete == "BS" else ["Mouse fork: Space is SpaceFn (tap Space, hold Fn); Globe is right Alt outside Mac mode."]),
+            ([] if delete == "BS" else ["Mouse fork: what the mouse keys, lock, turbo and jiggle do: docs/mouse-layout.svg."]),
             ["Hybrid only:",
              "• Pair a slot: Fn + Ctrl + Q (blue blinks twice a second), then Fn + Ctrl + 1-4.",
              "• Cancel pairing: Fn + Ctrl + X.",
@@ -220,7 +234,7 @@ def draw_layout(jis):
     chord = chords(pos)
     enter = 28 if jis else None
     note = notes("BS" if jis else "Delete")
-    legend = {1: LEGEND[1] + (["mod"] if jis else []), 2: LEGEND[2]}
+    legend = {1: [g for g in LEGEND[1] if not (jis and g == "mouse")] + (["mod"] if jis else []), 2: LEGEND[2]}
     suffix = "-jis" if jis else ""
     y = 0
     for n in range(3):

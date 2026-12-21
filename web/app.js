@@ -243,7 +243,7 @@ function render() {
         $('kb-sub').textContent = '';
         $('kb-msg').innerHTML =
             kb.kind === 'silent'
-                ? 'The keyboard is in PFU\'s updater but does not answer. On a Hybrid that already has ECK\'s Bluetooth firmware, PFU\'s updater cannot install anything: see <a href="https://github.com/jlpoltrack/ECK/blob/main/docs/hybrid-update.md">Hybrid updates</a>.'
+                ? 'The keyboard is in PFU\'s updater but does not answer. On a Hybrid that already has ECK\'s Bluetooth firmware, PFU\'s updater cannot install anything: see <a href="https://github.com/forthdog/ECK-mouse/blob/main/docs/hybrid-update.md">Hybrid updates</a>.'
                 : 'ECK supports the HHKB Professional Hybrid and Hybrid Type-S (PD-KB800), Classic and Classic Type-S (PD-KB401), and the JIS Hybrid (PD-KB820) and Classic Type-S (PD-KB421).';
         show('kb-msg', true);
     }

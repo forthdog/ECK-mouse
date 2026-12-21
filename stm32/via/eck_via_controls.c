@@ -30,6 +30,7 @@ static bool nrf_update_command(uint8_t const *request, uint8_t *response) {
         return true;
     }
     if (request[0] != 0x07) return false;
+    if (!hybrid_nrf_update_allowed(request[3])) { response[3] = 1; return true; } /* mouse fork: busy without the update chord */
     uint8_t op = request[3], buf[BLE_LINK_DATA_MAX], len = 0;
     buf[0] = op;
     if (op == BLE_LINK_UPD_START) {

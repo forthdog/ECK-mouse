@@ -41,6 +41,7 @@ void debug_console_printf(const char *fmt, ...);
 uint8_t const desc_hid_report[] = {
     TUD_HID_REPORT_DESC_KEYBOARD(HID_REPORT_ID(1)),
     TUD_HID_REPORT_DESC_CONSUMER(HID_REPORT_ID(2)),
+    TUD_HID_REPORT_DESC_MOUSE(HID_REPORT_ID(3)), /* mouse fork: mouse keys (ID 3, also in interface 0) */
 };
 
 // 32-byte Raw HID (VIA) descriptor

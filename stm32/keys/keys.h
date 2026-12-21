@@ -615,6 +615,8 @@
 #define KIND_TO 0x0C000000
 #define KIND_DF 0x0D000000
 
+#include "keys_fork.h" /* mouse fork: mouse keys, mouse lock, jiggle, key turbo, Globe */
+
 // Helper Macros for Keymaps
 #define MK(mod_mask, kc) (KIND_MK | ((mod_mask) << 8) | (kc))
 #define HT(layer_or_mod, kc) (KIND_HT | ((layer_or_mod) << 8) | (kc))

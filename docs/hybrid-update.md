@@ -2,7 +2,7 @@
 
 # Hybrid: install, update, go back to stock
 
-The Hybrid has two chips: the STM32 (keyboard, USB) and the nRF52 (Bluetooth). One `.hfb` (`./build.sh hybrid`, or from a release) carries both. Every step runs over USB (updates also over Bluetooth, [below](#2-updating-eck)) and was tested end to end on a PD-KB800BS (install also by a user on a JIS PD-KB820WS, from Linux). You need `dfu-util` (e.g. `brew install dfu-util`) and `uv`. On Linux, run the tools with `sudo`: they open the keyboard's HID interfaces and ST's DFU loader. The [web flasher](https://jlpoltrack.github.io/ECK/) does the same from a page; it has updated, backed up and recovered a Hybrid, but first install from stock is untested.
+The Hybrid has two chips: the STM32 (keyboard, USB) and the nRF52 (Bluetooth). One `.hfb` (`./build.sh hybrid`, or from a release) carries both. Every step runs over USB (updates also over Bluetooth, [below](#2-updating-eck)) and was tested end to end on a PD-KB800BS (install also by a user on a JIS PD-KB820WS, from Linux). You need `dfu-util` (e.g. `brew install dfu-util`) and `uv`. On Linux, run the tools with `sudo`: they open the keyboard's HID interfaces and ST's DFU loader. The [web flasher](https://forthdog.github.io/ECK-mouse/) does the same from a page; it has updated, backed up and recovered a Hybrid, but first install from stock is untested.
 
 ## 1. First install (from stock)
 
@@ -25,6 +25,8 @@ uv run --with hidapi python3 tools/hybrid_update.py boot
 
 With ECK running, `hybrid_update.py` switches the keyboard into the right mode itself:
 
+**Mouse fork (claude.125 on, owner, 2026-12-09):** over USB too, first press the update chord on the keyboard (**Fn + Ctrl + U**, or Fn + left Alt + U with the chord key set to Alt; two orange blinks). Without it the keyboard ignores VIA's DFU jump and the bootloader key (`stm32`, `backup`, `restore-eeprom` and `dfu` stop with "the keyboard did not come back as a DFU device") and answers the nRF52 update command busy (`nrf` stops with "start: the keyboard stayed busy"), so a program on the computer alone can't write or read the firmware. The chord allows it for 5 minutes. They limit only the start: a write in the DFU loader runs on, and so does a begun `nrf` update (claude.127), until it restarts the nRF52 or sends nothing for 30 s; another image needs the chord again. Entering the DFU loader restarts the chip, so press it again before each `stm32`, `backup` or `restore-eeprom` run. Recovery (the power switch held while plugging in USB) needs no chord.
+
 ```sh
 H=build/hybrid/eck_hybrid.hfb
 uv run --with hidapi python3 tools/hybrid_update.py stm32 $H   # keyboard firmware, ~30 s
@@ -33,6 +35,8 @@ uv run --with hidapi python3 tools/hybrid_update.py nrf $H     # Bluetooth firmw
 
 - **STM32:** ECK starts ST's USB DFU loader (in the chip's ROM). The tool writes and verifies the image, and only then writes the tag that lets it boot. It refuses unless Bank 1 holds the boot stub (`--force` overrides), since otherwise a failed write has no USB recovery.
 - **nRF52:** ECK's nRF52 app stores the image and checks its MD5; PFU's nRF52 bootloader installs it at the next restart. Pairings are kept. Update it only when it changed; order doesn't matter.
+
+**This fork:** its STM32 image is over the 61,312 bytes a Bluetooth update stages, so update the STM32 over USB; the nRF52 still updates over Bluetooth with `nrf --bluetooth`, but the web flasher's Bluetooth update stops at the STM32 ([why](../README.md#bluetooth-updates-in-this-fork)).
 
 **Over Bluetooth** (from v0.9.0, which installs its boot stub over USB once: don't unplug during that update), with the keyboard connected to this computer by Bluetooth. First press **Fn + Ctrl + U** on the keyboard: it allows Bluetooth updates for 5 minutes (two orange blinks), so a computer alone can't install firmware; on low batteries (level 2-3) it refuses with one long orange blink: plug in USB or replace them.
 

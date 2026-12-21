@@ -206,9 +206,16 @@ int main(void) {
     assert(from_via_keycode(0x00A6) == K_NULL);
     assert(from_via_keycode(0x00A7) == K_NULL);
 
-    // 3. No RGB or mouse: those VIA keycodes map to nothing; HHKB custom keycodes pass through
+    // 3. No RGB: those VIA keycodes map to nothing; HHKB custom keycodes pass through
     assert(from_via_keycode(0x7820) == K_NULL);
-    assert(from_via_keycode(0x00CD) == K_NULL);
+    // Mouse keys 0x00CD-0x00DF round-trip as KIND_MOUSE (not macros M13-M31, which share 0xCD-0xDF)
+    for (uint16_t v = 0x00CD; v <= 0x00DF; v++) {
+        assert(from_via_keycode(v) == (KIND_MOUSE | v));
+        assert(to_via_keycode(KIND_MOUSE | v) == v);
+    }
+    assert(from_via_keycode(0x00CD) == K_MS_UP && from_via_keycode(0x00D1) == K_MS_BTN1);
+    assert(from_via_keycode(0x00DA) == K_MS_WH_DOWN && from_via_keycode(0x00DF) == K_MS_ACCEL2);
+    assert(to_via_keycode(M(13)) == 0x770D && from_via_keycode(0x770D) == M(13));
     assert(from_via_keycode(0x7E01) == 0x7E01 && to_via_keycode(0x7E01) == 0x7E01);
     assert(from_via_keycode(0x7700) == M(0) && to_via_keycode(M(0)) == 0x7700);
 
