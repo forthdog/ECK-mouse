@@ -139,23 +139,44 @@ The cursor and the wheel speed up the longer a key is held (QMK's accelerated mo
 | --- | --- | --- |
 | Delay | 10 ms | From the press to the first repeat |
 | Interval | 20 ms | Between repeats (one cursor report each) |
-| Move delta | 8 | Step of the first repeats, in counts; a repeat never moves less |
-| Max speed | 10 | Top step = move delta × max speed (80 counts by default) |
+| Step size | 8 | Step of the first repeats, in counts; a repeat never moves less |
+| Max speed | 10 | Top step = step size × max speed (80 counts by default) |
 | Time to max | 30 | Repeats from the first step to the top step (about 0.6 s by default) |
 | Wheel delay | 10 ms | From the press to the first wheel repeat |
 | Wheel interval | 80 ms | Between wheel steps |
 | Wheel max speed | 8 | Top wheel step (the first is 1) |
 | Wheel time to max | 40 | Wheel repeats to the top step (about 3.2 s by default) |
 
+**Recommended: set Step size to 2** (the owner's setting). The default 8 (QMK's) moves too far for fine work; with 2 the top step is 20 counts. Vial's reset puts 8 back, so set it again after a reset.
+
 How a held key moves, and the fork's changes from QMK:
 
-- **The press moves 1 count,** so a quick tap is a 1-count nudge (QMK moves a full step). Then the step grows evenly from move delta to the top step over time to max repeats; diagonals move at the straight speed.
+- **The press moves 1 count,** so a quick tap is a 1-count nudge (QMK moves a full step). Then the step grows evenly from step size to the top step over time to max repeats; diagonals move at the straight speed.
 - **Slow speed (ACCEL0, Fn + A; a toggle, standard at start-up):** the same ramp at half of each step (at least 1); the wheel steps twice as far apart. QMK holds a quarter of top speed instead. Outside the mouse lock each press shows the new speed on the LEDs (two flashes slow, one standard).
 - **ACCEL1 / ACCEL2 held** (not in the default keymap): half or full top speed from the press on.
 - **In the mouse lock, Fn held:** twice the speed, ramp included; while slow, half the slow speed (a quarter of standard).
 - **Mouse buttons 1-5 work;** 6-8 do nothing. Auto click and key turbo have their own rates (standard 28 per second, slow 10), set by the same slow toggle, not by these settings.
 
 Every detail: [Vial](docs/vial.md) (Mouse keys, Mouse lock).
+
+### Times at a glance
+
+The fork's timers and ECK's, in one place (details: [Vial](docs/vial.md), [overview](docs/overview.md), [updates](docs/hybrid-update.md)):
+
+| What | Time |
+| --- | --- |
+| Auto power-off, deep sleep (batteries, SW6 OFF; ECK) | 60 min without a key, 10 min in pairing mode, 1 min without reaching the paired host; any key wakes it |
+| Auto power-off, fully off (batteries, SW6 OFF; fork) | 4 h after the last key press, or 15 min without a Bluetooth connection (not while updating); orange 1 s at every power-off; turn on with the switch held 1 s or USB power |
+| Update chord (Fn + Ctrl + U) | Allows a firmware update for 5 min; a begun nRF52 update runs on until 30 s without a command |
+| SpaceFn | Tapping term 220 ms, quick tap 150 ms (settings) |
+| Mouse lock | Unlocks by itself after 15 min without a key press (blue 500 ms) |
+| Latch | Lets go after 60 s without input (blue twice) |
+| Auto click | Starts with Fn + the latched button within 1 s of the latch |
+| Auto click and key turbo rate | Standard 28 per second (18 ms down, 18 ms up), slow 10 per second (50 / 50 ms) |
+| Key turbo | Armed with no key pressed for 10 s: disarms (blue twice) |
+| Mouse jiggle | Moves the cursor 1 count right and back after 30 s without input |
+
+Jiggle, auto click and key turbo count as key presses for the auto power-off while a host is awake, so the keyboard stays on; at 5 % battery all three stop.
 
 ### Bluetooth updates in this fork
 
