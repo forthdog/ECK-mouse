@@ -106,6 +106,15 @@ Mouse fork: its own code sits in `*_fork.inc` / `*_fork.h` files beside the upst
 
 This firmware is ECK with a mouse fork for the ANSI Hybrid: mouse keys, the mouse lock (with latch and auto click), mouse jiggle, key turbo and a Globe key. The fork's owner uses it on an **HHKB Professional Hybrid Type-S, white, ANSI (`PD-KB800WS`)**; every ANSI Hybrid runs the same `hybrid` build ([models](docs/models.md)). The default keymap (from claude.138) holds the mouse keys: Space is SpaceFn (tap Space, hold Fn), right Alt is Globe (right Alt outside Mac mode), and the Fn layer has the mouse keys, Lock on/off, key turbo and jiggle, with volume and Eject on Z X C V. Vial can change any of them (Mouse keys and User tabs); a keyboard that already holds a keymap keeps it until Vial's reset. Every rule and timing: [Vial](docs/vial.md). The stock pictures still apply: [layers](docs/layers.svg), [DIP switches](docs/dip-switches.svg), [LED patterns](docs/led-patterns.svg) (JIS: [layers](docs/layers-jis.svg), [DIP switches](docs/dip-switches-jis.svg); R3S: [LEDs](docs/r3s-leds.svg)).
 
+**Space (SpaceFn, `LT1(KC_SPC)` in Vial)** is a hold-tap key: a tap types Space, a hold is Fn (layer 1, the mouse keys). How it decides:
+
+- **Released within the tapping term** (default 220 ms): Space, sent on release.
+- **Held past the tapping term:** Fn, until Space is released; nothing is typed.
+- **Another key goes down while Space is held** (Permissive hold, default on): Fn at once, even before the tapping term, so Space + J is Fn + J. Fast typing that overlaps Space with the next letter can turn that letter into its Fn-layer key; turn Permissive hold off, or shorten the tapping term, if that happens.
+- **Tap, then press and hold again within the quick tap time** (default 150 ms; 0 disables): Space repeats as a held Space, and no Fn.
+
+The three times are settings, not keymap entries: VIA mode's **HHKB Settings** (Fn + Ctrl + V; [VIA settings](docs/via.md#settings)) or Vial's **QMK Settings → Tap-Hold**; they apply to every hold-tap key and are saved on the keyboard. In the mouse lock Space is no hold-tap: it is the left mouse button at once, held as long as Space is held (drag), and never Fn; use the Fn key for the lock's Fn uses (twice the speed, latch). Key turbo repeats Space, not Fn ([Vial](docs/vial.md)).
+
 The default mouse keys and the mouse lock (`tools/gen_mouse_svg.py`):
 
 <p align="center"><img src="docs/mouse-layout.svg" alt="Fn layer with the mouse keys, and the keys that work in the mouse lock" width="700"></p>
