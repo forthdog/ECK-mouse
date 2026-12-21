@@ -2,11 +2,11 @@
  *
  * A movement key moves the cursor 1 count at once (a tap shorter than `delay` is a 1-count nudge),
  * again after `delay`, then every `interval`, speeding up from `move_delta` to
- * `move_delta * max_speed` over `time_to_max` repeats; the wheel works the same way with its own
- * timer and settings (first step 1). ACCEL0 (slow, a toggle): the same acceleration at half of
- * each step (at least 1; the wheel: steps 2x as far apart; owner, 2026-12-05, was a quarter);
- * ACCEL1/2 held: half or full top
- * speed, from the press on.
+ * `move_delta * max_speed` over `time_to_max` repeats; the wheel steps 1 count per report and
+ * speeds up by its rate instead (wheel_wait). ACCEL0 (slow, a toggle) and the lock's Fn keep
+ * standard's timing and scale the cursor's step (fraction carried) or the wheel's rate: slow
+ * x2/3, Fn x2, both x1/3 (owner, 2026-12-21; was half, twice, a quarter by time);
+ * ACCEL1/2 held: half or full top speed, from the press on.
  * Defaults are QMK's. Differences: the press moves 1 count (QMK: `move_delta`), a repeat never
  * moves less than `move_delta` (QMK's second step is 2 counts after a first of 8), and ACCEL0
  * scales the ramp (QMK: a fixed quarter of top). */
@@ -81,32 +81,75 @@ static TickType_t auto_phase(TickType_t now) {
 static uint16_t s_move_repeat, s_wheel_repeat;
 static TickType_t s_move_at, s_wheel_at; /* last cursor / wheel step */
 
-/* The cursor's (wheel false) or the wheel's step now. The wheel's steps start at 1 count, so slow
- * goes by time instead for it (mousekey_check_timeouts) */
-static uint8_t speed_unit(bool wheel) {
+/* The wheel (fork, owner 2026-12-21): every report is 1 count; speed is the reports' rate. The
+ * interval starts at wheel_interval and shrinks, linearly in rate over wheel_time_to_max x
+ * wheel_interval ms from the first repeat, to wheel_interval / wheel_max_speed. Each mode scales
+ * the rate (in MK_WHEEL_Q_DEN-ths of standard's) and keeps the same delay and ramp time. */
+#define MK_WHEEL_Q_DEN 6U
+#define MK_WHEEL_Q_STANDARD 6U   /* x1 */
+#define MK_WHEEL_Q_FAST 12U      /* standard + the lock's Fn: x2 */
+#define MK_WHEEL_Q_SLOW 4U       /* x2/3 */
+#define MK_WHEEL_Q_SLOW_FAST 2U  /* slow + the lock's Fn: x1/3 */
+static TickType_t s_wheel_start; /* the first repeat's time: the ramp counts from it */
+/* The cursor (fork, owner 2026-12-21): every mode keeps standard's timing (delay, interval, ramp);
+ * its step is scaled, in MK_MOVE_Q_DEN-ths, the fraction carried to the next step */
+#define MK_MOVE_Q_DEN 6U
+#define MK_MOVE_Q_STANDARD 6U   /* x1 */
+#define MK_MOVE_Q_FAST 12U      /* standard + the lock's Fn: x2 */
+#define MK_MOVE_Q_SLOW 4U       /* x2/3 */
+#define MK_MOVE_Q_SLOW_FAST 2U  /* slow + the lock's Fn: x1/3 */
+static uint8_t s_move_acc;      /* the carried fraction, in 1/MK_MOVE_Q_DEN counts */
+static uint8_t s_sent_buttons;  /* the last report's buttons: a cursor step of 0 counts sends nothing */
+static TickType_t s_wheel_wait;  /* ticks from the last wheel report to the next */
+
+/* Ticks to the next wheel report, at time now */
+static TickType_t wheel_wait(TickType_t now) {
     const mousekey_config_t *c = &mousekey_config;
-    unsigned delta = wheel ? MK_WHEEL_DELTA : c->move_delta;
-    unsigned max_speed = wheel ? c->wheel_max_speed : c->max_speed;
-    unsigned time_to_max = wheel ? c->wheel_time_to_max : c->time_to_max;
-    unsigned repeat = wheel ? s_wheel_repeat : s_move_repeat;
-    bool slow = s_slow && !wheel;
-    bool fast = s_fast && !s_slow; /* the lock's Fn (standard speed) */
-    uint8_t accel = (uint8_t)((s_accel & ~0x01U) | (slow ? 0x01U : 0));
+    uint32_t interval = c->wheel_interval ? c->wheel_interval : 1U;
+    uint32_t top = c->wheel_max_speed ? c->wheel_max_speed : 1U;
+    if (top > 127U) top = 127U;
+    uint32_t speed; /* rate, in 1/1000 of the first */
+    if (s_accel & 0x04) speed = top * 1000U;
+    else if (s_accel & 0x02) speed = top * 500U < 1000U ? 1000U : top * 500U;
+    else {
+        uint32_t ramp = (uint32_t)c->wheel_time_to_max * interval, t = (uint32_t)(now - s_wheel_start); /* ticks are ms (pdMS_TO_TICKS 1:1, configTICK_RATE_HZ 1000) */
+        if (!ramp || t >= ramp) speed = top * 1000U;
+        else {
+            while (ramp > 0x3FFFFFU) { ramp >>= 1; t >>= 1; } /* t * 1024 fits */
+            speed = 1000U + (top - 1U) * 1000U * (t * 1024U / ramp) / 1024U;
+        }
+    }
+    uint32_t q = s_slow ? (s_fast ? MK_WHEEL_Q_SLOW_FAST : MK_WHEEL_Q_SLOW) : (s_fast ? MK_WHEEL_Q_FAST : MK_WHEEL_Q_STANDARD);
+    uint32_t ms = interval * 1000U * MK_WHEEL_Q_DEN / (speed * q);
+    TickType_t ticks = pdMS_TO_TICKS(ms);
+    return ticks ? ticks : 1;
+}
+
+/* The cursor's step now (the wheel always steps 1 count: wheel_wait) */
+static uint8_t speed_unit(void) {
+    const mousekey_config_t *c = &mousekey_config;
+    unsigned delta = c->move_delta;
+    unsigned max_speed = c->max_speed;
+    unsigned time_to_max = c->time_to_max;
+    unsigned repeat = s_move_repeat;
     if (delta == 0) delta = 1;
     if (delta > 127) delta = 127;
     unsigned top = delta * (max_speed ? max_speed : 1), unit;
-    if (accel & 0x04) unit = top;
-    else if (accel & 0x02) unit = top / 2;
+    if (s_accel & 0x04) unit = top;
+    else if (s_accel & 0x02) unit = top / 2 ? top / 2 : 1;
     else {
-        if (repeat == 0) return 1; /* the press itself: a 1-count nudge (QMK: delta), slow or not */
+        if (repeat == 0) return 1; /* the press itself: a 1-count nudge (QMK: delta), any mode */
         if (repeat >= time_to_max) unit = top;
         else unit = top * repeat / time_to_max;
         if (unit < delta) unit = delta;
-        if (accel & 0x01) unit /= 2; /* slow keeps the acceleration, at half (fork; ECK: a quarter; QMK: top / 4) */
-        if (fast) unit *= 2;         /* the lock's Fn: twice, ramp included */
+        /* the mode scales the step, the ramp and timing kept (slow: x2/3, Fn x2, both x1/3) */
+        unsigned q = s_slow ? (s_fast ? MK_MOVE_Q_SLOW_FAST : MK_MOVE_Q_SLOW) : (s_fast ? MK_MOVE_Q_FAST : MK_MOVE_Q_STANDARD);
+        unit = unit * q + s_move_acc;
+        s_move_acc = (uint8_t)(unit % MK_MOVE_Q_DEN);
+        unit /= MK_MOVE_Q_DEN;
     }
     if (unit > 127) unit = 127;
-    return (uint8_t)(unit ? unit : 1);
+    return (uint8_t)unit;
 }
 
 /* -unit, 0 or +unit from two opposite direction bits (both held: none) */
@@ -118,8 +161,9 @@ static int8_t axis(uint8_t dirs, uint8_t neg, uint8_t pos, uint8_t unit) {
 /* One report: the cursor and/or the wheel step, with the current buttons */
 static void send(bool move, bool wheel) {
     int8_t x = 0, y = 0, v = 0, h = 0;
+    uint8_t u = 0;
     if (move) {
-        uint8_t u = speed_unit(false);
+        u = speed_unit();
         x = axis(s_move, DIR_LEFT, DIR_RIGHT, u);
         y = axis(s_move, DIR_UP, DIR_DOWN, u);
         if (x && y) { /* diagonal: same speed as straight (1/sqrt 2 = 181/256), as QMK */
@@ -129,12 +173,13 @@ static void send(bool move, bool wheel) {
             if (!y) y = s_move & DIR_DOWN ? 1 : -1;
         }
     }
-    if (wheel) {
-        uint8_t u = speed_unit(true);
-        v = axis(s_wheel, DIR_DOWN, DIR_UP, u); /* HID wheel: positive scrolls up */
-        h = axis(s_wheel, DIR_LEFT, DIR_RIGHT, u);
+    if (wheel) { /* 1 count: the wheel's speed is its rate (wheel_wait) */
+        v = axis(s_wheel, DIR_DOWN, DIR_UP, 1); /* HID wheel: positive scrolls up */
+        h = axis(s_wheel, DIR_LEFT, DIR_RIGHT, 1);
     }
-    usb_process_mouse(buttons(), x, y, v, h);
+    if (move && !u && !wheel && buttons() == s_sent_buttons) return; /* a step of 0 counts: no report */
+    s_sent_buttons = buttons();
+    usb_process_mouse(s_sent_buttons, x, y, v, h);
 }
 
 bool mousekey_process(uint32_t key, bool pressed, TickType_t now) {
@@ -144,7 +189,7 @@ bool mousekey_process(uint32_t key, bool pressed, TickType_t now) {
     if (code >= 0xCD && code <= 0xD0) { /* up, down, left, right */
         uint8_t bit = (uint8_t)(1U << (code - 0xCD));
         if (pressed) {
-            if (!s_move) { s_move_repeat = 0; s_move_at = now; }
+            if (!s_move) { s_move_repeat = 0; s_move_acc = 0; s_move_at = now; }
             s_move |= bit;
             send(true, false);
         } else {
@@ -160,7 +205,7 @@ bool mousekey_process(uint32_t key, bool pressed, TickType_t now) {
     } else if (code >= 0xD9 && code <= 0xDC) { /* wheel up, down, left, right */
         uint8_t bit = (uint8_t)(1U << (code - 0xD9));
         if (pressed) {
-            if (!s_wheel) { s_wheel_repeat = 0; s_wheel_at = now; }
+            if (!s_wheel) { s_wheel_repeat = 0; s_wheel_at = now; s_wheel_start = now + pdMS_TO_TICKS(mousekey_config.wheel_delay); }
             s_wheel |= bit;
             send(false, true);
         } else {
@@ -280,13 +325,23 @@ static TickType_t jiggle_led_timeout(TickType_t now) {
 TickType_t mousekey_check_timeouts(TickType_t now) {
     const mousekey_config_t *c = &mousekey_config;
     bool move, wheel;
-    /* The cursor: slow is half of each step; with the lock's Fn, twice (standard) or half as
-     * often (slow: 1/4). The wheel, whose steps start at 1 count: the same speeds by time, slow 2x
-     * apart, slow + Fn 4x; standard + Fn twice each step, as the cursor. */
-    uint32_t mv = s_fast && s_slow ? 2U : 1U, wh = s_slow ? (s_fast ? 4U : 2U) : 1U;
-    TickType_t a = due(s_move != 0, now, &s_move_at, &s_move_repeat, c->delay, c->interval * mv, &move);
-    TickType_t b = due(s_wheel != 0, now, &s_wheel_at, &s_wheel_repeat, c->wheel_delay * wh, c->wheel_interval * wh,
-                       &wheel);
+    /* Both keep standard's timing in every mode: the cursor's step is scaled (speed_unit), the wheel
+     * steps 1 count at a scaled rate (wheel_wait). */
+    TickType_t a = due(s_move != 0, now, &s_move_at, &s_move_repeat, c->delay, c->interval, &move);
+    TickType_t b = portMAX_DELAY;
+    wheel = false;
+    if (s_wheel) {
+        TickType_t wait = s_wheel_repeat ? s_wheel_wait : pdMS_TO_TICKS(c->wheel_delay);
+        TickType_t elapsed = now - s_wheel_at;
+        if (elapsed >= wait) {
+            wheel = true;
+            if (s_wheel_repeat < UINT16_MAX) s_wheel_repeat++;
+            s_wheel_at = now;
+            b = s_wheel_wait = wheel_wait(now);
+        } else {
+            b = wait - elapsed;
+        }
+    }
     bool was = s_auto_down;
     TickType_t d = auto_phase(now);
     if (move || wheel || s_auto_down != was) send(move, wheel);
@@ -302,6 +357,7 @@ void mousekey_clear(void) {
     s_buttons = s_latched = s_auto = s_move = s_wheel = s_accel = 0;
     s_auto_down = false;
     s_move_repeat = s_wheel_repeat = 0;
+    s_move_acc = 0;
     if (held) send(false, false);
 }
 

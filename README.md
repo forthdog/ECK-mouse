@@ -127,7 +127,7 @@ The fork's LED patterns:
 
 **Mac users:** with ECK's IDs macOS treats the keyboard as a third-party keyboard, so some Apple-keyboard behaviour (such as Globe + arrow keys) is missing. If you need it, you can look into using Apple's USB and Bluetooth vendor and product IDs yourself as a special case, in your own build and at your own risk; this fork doesn't ship them or give their values.
 
-**Tested only on the owner's keyboard:** the mouse fork was developed and tested on one keyboard, the owner's `PD-KB800WS`, with a Mac, over USB and Bluetooth (up to claude.137). claude.138, the first release with ECK's own IDs, has not yet been run on a keyboard. No other keyboard or model has run the fork; the **Tested** entries in the table at the top are upstream ECK's.
+**Tested only on the owner's keyboard:** the mouse fork was developed and tested on one keyboard, the owner's `PD-KB800WS`, with a Mac, over USB and Bluetooth (up to claude.137). claude.138, the first release with ECK's own IDs, has not yet been run on a keyboard; claude.139's speed changes were tested on it with the fork's own IDs (as claude.137w5-w7). No other keyboard or model has run the fork; the **Tested** entries in the table at the top are upstream ECK's.
 
 **Firmware updates need the chord** on the keyboard first (Fn + Ctrl + U, two orange blinks), over USB too: [updates](docs/hybrid-update.md#2-updating-eck).
 
@@ -143,18 +143,19 @@ The cursor and the wheel speed up the longer a key is held (QMK's accelerated mo
 | Max speed | 10 | Top step = step size × max speed (80 counts by default) |
 | Time to max | 30 | Repeats from the first step to the top step (about 0.6 s by default) |
 | Wheel delay | 10 ms | From the press to the first wheel repeat |
-| Wheel interval | 80 ms | Between wheel steps |
-| Wheel max speed | 8 | Top wheel step (the first is 1) |
-| Wheel time to max | 40 | Wheel repeats to the top step (about 3.2 s by default) |
+| Wheel interval | 80 ms | Between the first wheel steps (every wheel step is 1 count) |
+| Wheel max speed | 8 | Top wheel rate, × the first: the interval shrinks to wheel interval ÷ this (10 ms by default) |
+| Wheel time to max | 40 | Ramp time, × wheel interval (3.2 s by default) |
 
 **Recommended: set Step size to 2** (the owner's setting). The default 8 (QMK's) moves too far for fine work; with 2 the top step is 20 counts. Vial's reset puts 8 back, so set it again after a reset.
 
 How a held key moves, and the fork's changes from QMK:
 
 - **The press moves 1 count,** so a quick tap is a 1-count nudge (QMK moves a full step). Then the step grows evenly from step size to the top step over time to max repeats; diagonals move at the straight speed.
-- **Slow speed (ACCEL0, Fn + A; a toggle, standard at start-up):** the same ramp at half of each step (at least 1); the wheel steps twice as far apart. QMK holds a quarter of top speed instead. Outside the mouse lock each press shows the new speed on the LEDs (two flashes slow, one standard).
+- **The wheel steps 1 count each time** and speeds up by stepping more often: its rate grows evenly from the first to the top over the ramp time (QMK grows the step instead).
+- **Slow speed (ACCEL0, Fn + A; a toggle, standard at start-up):** 2/3 of the speed, the same timing and ramp time: the cursor's step is scaled, the fraction carried to the next step, and the wheel steps at 2/3 of the rate. QMK holds a quarter of top speed instead. Outside the mouse lock each press shows the new speed on the LEDs (two flashes slow, one standard).
 - **ACCEL1 / ACCEL2 held** (not in the default keymap): half or full top speed from the press on.
-- **In the mouse lock, Fn held:** twice the speed, ramp included; while slow, half the slow speed (a quarter of standard).
+- **In the mouse lock, Fn held:** twice the speed, ramp included; while slow, half the slow speed (a third of standard). Every mode keeps standard's timing.
 - **Mouse buttons 1-5 work;** 6-8 do nothing. Auto click and key turbo have their own rates (standard 28 per second, slow 10), set by the same slow toggle, not by these settings.
 
 Every detail: [Vial](docs/vial.md) (Mouse keys, Mouse lock).

@@ -17,10 +17,10 @@ typedef struct {
     uint16_t move_delta;        /* 11: first repeat's step; a repeat never moves less (the press: 1) */
     uint16_t max_speed;         /* 12: top speed = move_delta * max_speed */
     uint16_t time_to_max;       /* 13: repeats to top speed */
-    uint16_t wheel_delay;       /* 14 */
-    uint16_t wheel_interval;    /* 15 (0 counts as 1) */
-    uint16_t wheel_max_speed;   /* 16: top wheel step (the first is 1) */
-    uint16_t wheel_time_to_max; /* 17 */
+    uint16_t wheel_delay;       /* 14: press to first repeat */
+    uint16_t wheel_interval;    /* 15: the first repeats' interval (0 counts as 1) */
+    uint16_t wheel_max_speed;   /* 16: top rate, x the first (the interval shrinks to 15 / 16) */
+    uint16_t wheel_time_to_max; /* 17: ramp time = 17 x 15 ms (fork: the wheel always steps 1 count) */
     uint16_t reserved;          /* pads the record to whole words */
 } mousekey_config_t;
 #define MOUSEKEY_CONFIG_FIELDS 9
@@ -80,7 +80,7 @@ bool mousekey_locked(void);
 /* Not locked: the unlock's blue 500 ms anyway (the lock-off key pressed while unlocked) */
 void mousekey_unlocked_show(TickType_t now);
 /* The lock's Fn held (app/keyboard.c): at standard speed cursor and wheel twice as fast (ramp
- * included); while slow, cursor and wheel at half the slow speed (1/4 of standard). Off when
+ * included); while slow, cursor and wheel at half the slow speed (1/3 of standard). Off when
  * unlocked. */
 void mousekey_fast(bool on);
 bool mousekey_fast_on(void);

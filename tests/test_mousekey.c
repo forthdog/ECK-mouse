@@ -155,9 +155,14 @@ static void test_wheel(void) {
     press(K_MS_WH_UP, 0);
     assert(n_reports == 1 && last()->v == 1 && last()->x == 0); /* HID wheel: up is positive */
     assert(mousekey_check_timeouts(0) == 10);
-    assert(mousekey_check_timeouts(10) == 80 && last()->v == 1);
-    run(10, 10 + 80 * 50);
-    assert(last()->v == 8); /* top wheel speed */
+    assert(mousekey_check_timeouts(10) == 80 && last()->v == 1); /* the first rate: every 80 ms */
+    TickType_t t = run(11, 10 + 1600);            /* half the ramp (40 x 80 = 3200 ms): rate x4.5 */
+    TickType_t w = mousekey_check_timeouts(t);
+    assert(w >= 16 && w <= 19);                   /* 80 / 4.5 = 17.8 */
+    t = run(t + 1, 10 + 3200 + 100);
+    assert(mousekey_check_timeouts(t) == 10);     /* the top: 80 / 8 */
+    for (unsigned i = 0; i < n_reports; i++) assert(reports[i].v == 1); /* every report 1 count */
+    assert(n_reports > 150 && n_reports < 220);   /* ~ 1 + 3.2 s x (12.5 + 100) / 2 + 10 */
     release(K_MS_WH_UP, 5000);
     assert(!mousekey_has_active());
     press(K_MS_WH_DOWN, 6000);
@@ -168,7 +173,7 @@ static void test_wheel(void) {
     release(K_MS_WH_LEFT, 7000);
     press(K_MS_WH_RIGHT, 7000);
     assert(last()->h == 1);
-    puts("  wheel: up positive, pan left/right, own delay and acceleration");
+    puts("  wheel: up positive, pan left/right, own delay; 1 count per report, the rate ramps up");
 }
 
 static void test_cursor_and_wheel_together(void) {
@@ -193,9 +198,9 @@ static void test_accel_keys(void) {
     press(K_MS_RIGHT, 0);
     assert(last()->x == 1); /* slow: the press is still a 1-count nudge */
     mousekey_check_timeouts(10);
-    assert(last()->x == 4); /* first repeat: half of move_delta (8) */
+    assert(last()->x == 5); /* first repeat: 2/3 of move_delta (8): 5, 2/6 carried */
     run(10, 10 + 20 * 40);
-    assert(last()->x == 40); /* ...and of top speed: the acceleration stays */
+    assert(reports[n_reports - 1].x + reports[n_reports - 2].x + reports[n_reports - 3].x == 160); /* ...and of top (80): 53.3 on average */
     release(K_MS_RIGHT, 1000);
     press(K_MS_RIGHT, 1000);
     press(K_MS_ACCEL0, 1001); /* toggled back: standard */
@@ -216,17 +221,19 @@ static void test_accel_keys(void) {
     assert(last()->y == -80);
     release(K_MS_UP, 1500);
     release(K_MS_ACCEL2, 1500);
-    press(K_MS_ACCEL0, 2000); /* the wheel too, by time: steps 2x as far apart (its steps start at 1) */
+    press(K_MS_ACCEL0, 2000); /* the wheel too: 2/3 of the rate, the same delay and ramp time */
     release(K_MS_ACCEL0, 2000);
+    n_reports = 0;
     press(K_MS_WH_UP, 2000);
-    assert(last()->v == 1 && mousekey_check_timeouts(2000) == 20);
-    run(2000, 2000 + 20 + 160 * 45);
-    assert(last()->v == 8 && mousekey_check_timeouts(2020 + 160 * 45) <= 160); /* the same top, 160 ms apart */
+    assert(last()->v == 1 && mousekey_check_timeouts(2000) == 10);
+    assert(mousekey_check_timeouts(2010) == 120 && last()->v == 1); /* 80 x 3/2 */
+    TickType_t t = run(2011, 2010 + 3200 + 100);
+    assert(mousekey_check_timeouts(t) == 15 && last()->v == 1);     /* the top: 10 x 3/2 */
     release(K_MS_WH_UP, 17000);
     press(K_MS_ACCEL0, 17000);
     release(K_MS_ACCEL0, 17000);
     assert(!mousekey_slow());
-    puts("  ACCEL0: a global toggle, same acceleration at half (the wheel: 2x apart); ACCEL1/2: half, full speed while held");
+    puts("  ACCEL0: a global toggle, same acceleration at half (the wheel: 2/3 the rate, same ramp time); ACCEL1/2: half, full speed while held");
 }
 
 static void test_clear(void) {
@@ -269,7 +276,7 @@ static void test_config(void) {
     press(K_MS_WH_DOWN, 3000);
     assert(last()->v == -1);
     assert(mousekey_check_timeouts(3000) == 50);
-    assert(mousekey_check_timeouts(3050) == 1 && last()->v == -3);
+    assert(mousekey_check_timeouts(3050) == 1 && last()->v == -1); /* the top rate at once: 1 count, 1 ms */
     release(K_MS_WH_DOWN, 3051);
 
     mousekey_config.move_delta = 0; /* zero step or speed: still moves */
@@ -380,7 +387,7 @@ static void test_lock_slow(void) {
     press(K_MS_RIGHT, 12500);
     assert(last()->x == 1); /* slow: the 1-count press */
     mousekey_check_timeouts(12510);
-    assert(last()->x == 4); /* then half of move_delta */
+    assert(last()->x == 5); /* then 2/3 of move_delta (8): 5 */
     release(K_MS_RIGHT, 12600);
     assert(mousekey_lock_led(13399, &on) && !on);
     assert(mousekey_lock_led(13400, &on) && on);
@@ -410,13 +417,37 @@ static void test_lock_slow(void) {
     assert(mousekey_slow());
     press(K_MS_RIGHT, 22000);
     mousekey_check_timeouts(22010);
-    assert(last()->x == 4); /* slow: half of move_delta */
+    assert(last()->x == 5); /* slow: 2/3 of move_delta (8) */
     release(K_MS_RIGHT, 22020);
     mousekey_lock_set(false, 23000);
     puts("  lock slow: the global toggle, its flashes at once then 1 s dark, kept across lock and unlock");
 }
 
 /* A toggle outside the lock shows the new speed once: two flashes slow, one standard; no repeat. */
+/* Slow with a 1-count step: 2/3 of a count, carried (0, 1, 1, 0, 1, 1...), same timing as standard */
+static void test_slow_fraction(void) {
+    reset();
+    mousekey_config.move_delta = 1;
+    mousekey_config.max_speed = 10;
+    mousekey_config.time_to_max = 30;
+    mousekey_slow_toggle(0);
+    press(K_MS_RIGHT, 0);
+    assert(last()->x == 1);                       /* the press: 1 in every mode */
+    unsigned before = n_reports;
+    assert(mousekey_check_timeouts(10) == 20 && n_reports == before); /* 2/3: nothing sent */
+    mousekey_check_timeouts(30);
+    assert(n_reports == before + 1 && last()->x == 1); /* 4/3: 1 */
+    mousekey_check_timeouts(50);
+    assert(n_reports == before + 2 && last()->x == 1); /* 1/3 + 2/3: 1 */
+    mousekey_check_timeouts(70);
+    assert(n_reports == before + 2);                   /* 2/3 again: nothing */
+    run(71, 10 + 20 * 31);                        /* the top (10) at the 30th repeat, as standard */
+    assert(reports[n_reports - 1].x + reports[n_reports - 2].x + reports[n_reports - 3].x == 20); /* 2/3 of 10 */
+    release(K_MS_RIGHT, 1000);
+    reset();
+    puts("  slow, 1-count step: 2/3 of a count carried (0, 1, 1), standard's timing and ramp");
+}
+
 static void test_slow_held_led(void) {
     reset();
     bool on;
@@ -649,34 +680,31 @@ static void test_lock_fast_and_remind(void) {
     assert(last()->x == 80);
     release(K_MS_RIGHT, 2000);
     mousekey_fast(true);
-    press(K_MS_WH_UP, 3000);                      /* the wheel too: twice each step (the press 1) */
-    assert(last()->v == 1 && mousekey_check_timeouts(3010) == 80 && last()->v == 2);
+    press(K_MS_WH_UP, 3000);                      /* the wheel too: twice the rate */
+    assert(last()->v == 1 && mousekey_check_timeouts(3010) == 40 && last()->v == 1);
     release(K_MS_WH_UP, 3100);
     mousekey_fast(false);
     press(K_MS_WH_UP, 4000);
     assert(last()->v == 1 && mousekey_check_timeouts(4010) == 80 && last()->v == 1);
     release(K_MS_WH_UP, 4100);
-    mousekey_slow_toggle(5000);                   /* slow with Fn: half the slow speed (1/4) */
+    mousekey_slow_toggle(5000);                   /* slow with Fn: 1/3, same timing */
     mousekey_fast(false);
     press(K_MS_RIGHT, 5000);
-    assert(mousekey_check_timeouts(5010) == 20 && last()->x == 4); /* slow: half, every 20 ms */
+    assert(mousekey_check_timeouts(5010) == 20 && last()->x == 5); /* slow: 2/3, every 20 ms */
     release(K_MS_RIGHT, 5100);
     mousekey_fast(true);
     press(K_MS_RIGHT, 5200);
-    assert(mousekey_check_timeouts(5210) == 40 && last()->x == 4); /* + Fn: the same step, every 40 ms */
+    assert(mousekey_check_timeouts(5210) == 20 && last()->x == 2); /* + Fn: 1/3 of each step (2.67: 2, 4/6 carried) */
     unsigned before = n_reports;
     mousekey_check_timeouts(5230);
-    assert(n_reports == before);                  /* nothing at 20 ms */
-    mousekey_check_timeouts(5250);
-    assert(n_reports == before + 1);
+    assert(n_reports == before + 1 && last()->x == 3); /* the same timing as standard (2.67 + 4/6: 3) */
     release(K_MS_RIGHT, 5300);
-    press(K_MS_WH_UP, 5400);                      /* the wheel: slow + Fn 4x as far apart (40, 320 ms) */
-    assert(mousekey_check_timeouts(5410) == 30);
-    assert(mousekey_check_timeouts(5440) == 320 && last()->v == 1);
+    press(K_MS_WH_UP, 5400);                      /* the wheel: slow + Fn, 1/3 the rate (80 x 3), the same delay */
+    assert(mousekey_check_timeouts(5410) == 240 && last()->v == 1);
     release(K_MS_WH_UP, 5500);
     mousekey_fast(false);
-    press(K_MS_WH_UP, 5510);                      /* slow alone: 2x (20, 160 ms) */
-    assert(mousekey_check_timeouts(5530) == 160);
+    press(K_MS_WH_UP, 5510);                      /* slow alone: 2/3 the rate (80 x 3/2) */
+    assert(mousekey_check_timeouts(5520) == 120);
     release(K_MS_WH_UP, 5560);
     mousekey_fast(true);
     mousekey_fast(false);
@@ -974,6 +1002,7 @@ int main(void) {
     test_autoclick_led();
     test_jiggle();
     test_lock_slow();
+    test_slow_fraction();
     test_slow_held_led();
     test_lock_fast_and_remind();
     test_lock_warning();
