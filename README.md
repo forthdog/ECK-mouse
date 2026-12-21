@@ -113,7 +113,7 @@ This firmware is ECK with a mouse fork for the ANSI Hybrid: mouse keys, the mous
 - **Another key goes down while Space is held** (Permissive hold, default on): Fn at once, even before the tapping term, so Space + J is Fn + J. Fast typing that overlaps Space with the next letter can turn that letter into its Fn-layer key; turn Permissive hold off, or shorten the tapping term, if that happens.
 - **Tap, then press and hold again within the quick tap time** (default 150 ms; 0 disables): Space repeats as a held Space, and no Fn.
 
-The three times are settings, not keymap entries: VIA mode's **HHKB Settings** (Fn + Ctrl + V; [VIA settings](docs/via.md#settings)) or Vial's **QMK Settings → Tap-Hold**; they apply to every hold-tap key and are saved on the keyboard. In the mouse lock Space is no hold-tap: it is the left mouse button at once, held as long as Space is held (drag), and never Fn; use the Fn key for the lock's Fn uses (twice the speed, latch). Key turbo repeats Space, not Fn ([Vial](docs/vial.md)).
+The three times are settings, not keymap entries: VIA mode's **HHKB Settings** (Fn + Ctrl + V; [VIA settings](docs/via.md#settings)) or Vial's **QMK Settings → Tap-Hold** (Tapping Term, Quick Tap Term, and Hold On Other Key Press, which is ECK's Permissive hold); they apply to every hold-tap key and are saved on the keyboard. In the mouse lock Space is no hold-tap: it is the left mouse button at once, held as long as Space is held (drag), and never Fn; use the Fn key for the lock's Fn uses (twice the speed, latch). Key turbo repeats Space, not Fn ([Vial](docs/vial.md)).
 
 The default mouse keys and the mouse lock (`tools/gen_mouse_svg.py`):
 
@@ -130,6 +130,32 @@ The fork's LED patterns:
 **Tested only on the owner's keyboard:** the mouse fork was developed and tested on one keyboard, the owner's `PD-KB800WS`, with a Mac, over USB and Bluetooth (up to claude.137). claude.138, the first release with ECK's own IDs, has not yet been run on a keyboard. No other keyboard or model has run the fork; the **Tested** entries in the table at the top are upstream ECK's.
 
 **Firmware updates need the chord** on the keyboard first (Fn + Ctrl + U, two orange blinks), over USB too: [updates](docs/hybrid-update.md#2-updating-eck).
+
+### Mouse key settings
+
+The cursor and the wheel speed up the longer a key is held (QMK's accelerated mode). The nine speeds are Vial's **QMK Settings → Mouse keys** (QMK settings 9-17; not in VIA's HHKB Settings), in milliseconds, saved on the keyboard; Vial's reset puts the defaults back.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Delay | 10 ms | From the press to the first repeat |
+| Interval | 20 ms | Between repeats (one cursor report each) |
+| Move delta | 8 | Step of the first repeats, in counts; a repeat never moves less |
+| Max speed | 10 | Top step = move delta × max speed (80 counts by default) |
+| Time to max | 30 | Repeats from the first step to the top step (about 0.6 s by default) |
+| Wheel delay | 10 ms | From the press to the first wheel repeat |
+| Wheel interval | 80 ms | Between wheel steps |
+| Wheel max speed | 8 | Top wheel step (the first is 1) |
+| Wheel time to max | 40 | Wheel repeats to the top step (about 3.2 s by default) |
+
+How a held key moves, and the fork's changes from QMK:
+
+- **The press moves 1 count,** so a quick tap is a 1-count nudge (QMK moves a full step). Then the step grows evenly from move delta to the top step over time to max repeats; diagonals move at the straight speed.
+- **Slow speed (ACCEL0, Fn + A; a toggle, standard at start-up):** the same ramp at half of each step (at least 1); the wheel steps twice as far apart. QMK holds a quarter of top speed instead. Outside the mouse lock each press shows the new speed on the LEDs (two flashes slow, one standard).
+- **ACCEL1 / ACCEL2 held** (not in the default keymap): half or full top speed from the press on.
+- **In the mouse lock, Fn held:** twice the speed, ramp included; while slow, half the slow speed (a quarter of standard).
+- **Mouse buttons 1-5 work;** 6-8 do nothing. Auto click and key turbo have their own rates (standard 28 per second, slow 10), set by the same slow toggle, not by these settings.
+
+Every detail: [Vial](docs/vial.md) (Mouse keys, Mouse lock).
 
 ### Bluetooth updates in this fork
 
