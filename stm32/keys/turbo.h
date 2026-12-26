@@ -1,7 +1,7 @@
 /* Key turbo (K_KEY_TURBO): one ordinary key pressed and released over and over until Esc.
  * The turbo key arms it; the next ordinary key pressed (Fn released) becomes the repeating key.
  * The rate follows the global mouse speed (ACCEL0, Fn+A; keys/repeat.h): standard (start-up) 25 per
- * second, slow 10; Fn+A while a key repeats changes it at once. The turbo key while a key repeats
+ * second, slow 12; Fn+A while a key repeats changes it at once. The turbo key while a key repeats
  * stops it and arms, as from nothing (cancelled or timed out, nothing repeats). Other keys type as
  * usual while a key repeats; Esc stops it (and is not sent). Key filtering: app/keyboard.c. RAM only. */
 #ifndef TURBO_H

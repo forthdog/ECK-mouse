@@ -22,6 +22,10 @@ bool pwr_repeats_stop(uint8_t level, bool usb_power) {
     return !usb_power && level >= PWR_REPEATS_STOP_LEVEL;
 }
 
+bool pwr_boot_shows_slot(bool usb_power, bool cold, bool prefer_ble) {
+    return usb_power ? prefer_ble : !cold;
+}
+
 bool pwr_leds_overlay(const pwr_leds_t *s, bool *was_busy, bool *blue, bool *orange) {
     if (s->blue_busy) {
         *blue = s->blue_on;

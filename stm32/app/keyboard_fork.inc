@@ -285,6 +285,67 @@ static bool fork_press(uint8_t row, uint8_t col, uint32_t *keyp) {
     return false;
 }
 
+/* ---- Hold repeat (owner, 2026-12-25): an arrow, Page Up, Page Down, Backspace or Delete held for
+ * HOLD_REPEAT_MS is released and pressed over and over at the standard rate (keys/repeat.h) until
+ * let go. The slow speed (Fn+A) is its off switch: the host repeats the key (Fn+A while it runs is
+ * another key, which ends it). Shift and Fn may come and go meanwhile; any other key pressed ends
+ * it (that key held again starts it), and with Cmd, Ctrl, Option or Globe held it doesn't start:
+ * those are left to the host's own repeat. No other setting and no LED. ---- */
+#define HOLD_REPEAT_MS 250U
+static uint8_t s_hr_key;     /* HID code held, 0: none */
+static bool s_hr_down;       /* the host has it down */
+static bool s_hr_on;         /* HOLD_REPEAT_MS over: repeating */
+static TickType_t s_hr_at;   /* when it was pressed */
+static repeat_t s_hr;        /* the presses' rhythm */
+
+static bool hold_repeat_ok(uint32_t key) {
+    return key == HID_KEY_BACKSPACE || key == HID_KEY_DELETE || key == HID_KEY_PAGE_UP ||
+           (key >= HID_KEY_PAGE_DOWN && key <= HID_KEY_ARROW_UP); /* Page Down and the arrows */
+}
+
+static void hold_repeat_send(bool down) {
+    if (down == s_hr_down) return;
+    s_hr_down = down;
+    usb_process_key(s_hr_key, down);
+}
+
+/* An ordinary key about to be sent (process_matrix_action, step 9: after key overrides, tap dances
+ * and the rest, so what repeats is what the host got). Let go between two presses, the key is up
+ * already and its own release changes nothing */
+static void hold_repeat_key(uint32_t key, bool pressed) {
+    if (!pressed) {
+        if (key == s_hr_key) s_hr_key = 0;
+        return;
+    }
+    if (!hold_repeat_ok(key) || mousekey_slow() || lock_shortcut_mods() || !mousekey_host_awake()) return;
+    s_hr_key = (uint8_t)key;
+    s_hr_down = true;
+    s_hr_on = false;
+    s_hr_at = xTaskGetTickCount();
+}
+
+/* Before a key press is handled: it ends the repeat, unless it is Shift or Fn. The held key goes
+ * back down first, as it is on the keyboard; not for a modifier (Cmd + Backspace by accident) */
+static void hold_repeat_other(uint32_t key) {
+    if (!s_hr_key || key == HID_KEY_SHIFT_LEFT || key == HID_KEY_SHIFT_RIGHT || (key & 0xFF000000) == KIND_MO) return;
+    if (!(key >= 0xE0 && key <= 0xE7) && key != K_GLOBE) hold_repeat_send(true);
+    s_hr_key = 0;
+}
+
+static TickType_t hold_repeat_check(TickType_t now) {
+    if (!mousekey_host_awake()) s_hr_key = 0; /* the host went: held again, it starts again */
+    if (!s_hr_key) return portMAX_DELAY;
+    if (!s_hr_on) {
+        TickType_t hold = pdMS_TO_TICKS(HOLD_REPEAT_MS), t = now - s_hr_at;
+        if (t < hold) return hold - t;
+        s_hr_on = true;
+        repeat_start(&s_hr, now); /* its first half: still the key's own press */
+    }
+    TickType_t left;
+    hold_repeat_send(repeat_step(&s_hr, now, &left));
+    return left;
+}
+
 static void handle_press(uint8_t row, uint8_t col, bool batched);
 
 /* A key press. Jiggle on: any key pressed ends it (the user is back), after the key does what it
@@ -296,6 +357,7 @@ static void fork_handle_press(uint8_t row, uint8_t col, bool batched) {
     TickType_t now = xTaskGetTickCount();
     s_jiggle_key_pressed = false;
     s_press_now = now;
+    hold_repeat_other(key);
     handle_press(row, col, batched);
     if (jiggling && !s_jiggle_key_pressed && (key & 0xFF000000) != KIND_MO) {
         if (turbo_has_active()) mousekey_jiggle_off();
@@ -330,12 +392,14 @@ static void shortcut_pause(TickType_t now) {
     mousekey_autoclick_pause(held, now);
 }
 
-/* keyboard_check: mouse keys' and key turbo's timeouts */
+/* keyboard_check: mouse keys', key turbo's and hold repeat's timeouts */
 static TickType_t fork_check_timeouts(TickType_t now, TickType_t next_deadline) {
     TickType_t r;
     if (mousekey_has_active() && (r = mousekey_check_timeouts(now)) < next_deadline)
         next_deadline = r;
     if (turbo_has_active() && (r = turbo_check_timeouts(now)) < next_deadline)
+        next_deadline = r;
+    if ((r = hold_repeat_check(now)) < next_deadline)
         next_deadline = r;
     return next_deadline;
 }

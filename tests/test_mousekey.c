@@ -473,7 +473,7 @@ static void test_slow_held_led(void) {
 }
 
 /* Auto click: one click per period from the start, down for half of it; standard (start-up) 28
- * per second, slow (Fn+A) 10; a slow toggle restarts it with a press; stopping lifts the button */
+ * per second, slow (Fn+A) 12; a slow toggle restarts it with a press; stopping lifts the button */
 static void test_autoclick(void) {
     reset();
     assert(!mousekey_slow() && !mousekey_autoclicking());
@@ -493,12 +493,12 @@ static void test_autoclick(void) {
         TickType_t want = 1000 + (i + 1) / 2 * 36 + (i % 2 == 0 ? 18 : 0);
         assert(at[i] == want && reports[i + 1].buttons == (i % 2 ? 0x01 : 0x00));
     }
-    /* Fn+A (slow) while up: a click at once, then 10 per second, 50 ms down, 50 up */
+    /* Fn+A (slow) while up: a click at once, then 12 per second, 42 ms down, 42 up */
     assert(last()->buttons == 0x00);
     mousekey_slow_toggle(3010); /* the next check (keyboard_check, at once) restarts it */
-    assert(mousekey_slow() && mousekey_check_timeouts(3010) == 50 && last()->buttons == 0x01);
-    assert(mousekey_check_timeouts(3060) == 50 && last()->buttons == 0x00);
-    assert(mousekey_check_timeouts(3110) == 50 && last()->buttons == 0x01);
+    assert(mousekey_slow() && mousekey_check_timeouts(3010) == 42 && last()->buttons == 0x01);
+    assert(mousekey_check_timeouts(3052) == 42 && last()->buttons == 0x00);
+    assert(mousekey_check_timeouts(3094) == 42 && last()->buttons == 0x01);
     /* back to standard while down: still down, 18 ms from the toggle */
     unsigned r = n_reports;
     mousekey_slow_toggle(3120);
@@ -512,7 +512,7 @@ static void test_autoclick(void) {
     assert(last()->buttons == 0x02);
     mousekey_lock_set(false, 62005);
     assert(!mousekey_autoclicking() && last()->buttons == 0x00);
-    puts("  auto click: standard 28 per second (18/18 ms), slow 10 (50/50), Fn+A restarts it, stop");
+    puts("  auto click: standard 28 per second (18/18 ms), slow 12 (42/42), Fn+A restarts it, stop");
 }
 
 /* Walks the LED from t0 to t1, returning the lit spans as (start, length) pairs */
@@ -537,7 +537,7 @@ static void test_autoclick_led(void) {
     mousekey_lock_leds_t l;
     mousekey_autoclick(K_MS_BTN1, 1000);
     for (int pass = 0; pass < 2; pass++) {
-        if (pass) mousekey_slow_toggle(5000); /* slow: the same, 50 ms; its flashes not shown */
+        if (pass) mousekey_slow_toggle(5000); /* slow: the same, 42 ms; its flashes not shown */
         TickType_t t = pass ? 5000 : 1000, end = t + 4000;
         unsigned lit = 0;
         while (t < end) {
@@ -551,13 +551,13 @@ static void test_autoclick_led(void) {
             if (l.orange) lit++;
             t += wait < l.left ? wait : l.left;
         }
-        assert(lit == (pass ? 40U : 112U)); /* 4 s: 112 clicks every 36 ms, 40 every 100 */
+        assert(lit == (pass ? 48U : 112U)); /* 4 s: 112 clicks every 36 ms, 48 every 84 */
     }
     /* an ignored key held: no steady orange, the clicks still show */
-    mousekey_lock_warn(true, 9000);
-    mousekey_check_timeouts(9000);
-    assert(mousekey_lock_leds(9000, &l) && l.orange && l.left == 10);
-    assert(mousekey_lock_leds(9010, &l) && !l.orange && !l.blue && l.left == 90);
+    mousekey_lock_warn(true, 9032); /* a click: 5000 + 48 x 84 */
+    mousekey_check_timeouts(9032);
+    assert(mousekey_lock_leds(9032, &l) && l.orange && l.left == 10);
+    assert(mousekey_lock_leds(9042, &l) && !l.orange && !l.blue && l.left == 74);
     mousekey_lock_warn(false, 9100);
     /* paused (Cmd held): dark */
     mousekey_autoclick_pause(true, 9200);
@@ -569,7 +569,7 @@ static void test_autoclick_led(void) {
     unsigned n = led_spans(10100, 22200, sp, 16);
     assert(n == 8 && sp[0] == 1000 && sp[1] == 100 && sp[2] == 2500 && sp[14] == 11500); /* 1 s pause (claude.111) */
     mousekey_lock_set(false, 22300);
-    puts("  auto click LED: orange for the first 10 ms of each click (every 36 / 100 ms), else dark; stopped: the lock's pattern after 1 s");
+    puts("  auto click LED: orange for the first 10 ms of each click (every 36 / 84 ms), else dark; stopped: the lock's pattern after 1 s");
 }
 
 /* Jiggle: after 30 s without input, 1 right and 1 back (buttons kept); input, held keys, auto click

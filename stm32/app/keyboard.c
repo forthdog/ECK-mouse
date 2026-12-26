@@ -213,6 +213,7 @@ static void process_matrix_action(uint8_t row, uint8_t col, uint32_t key, bool p
     }
 
     // 9. Standard HID Keycode
+    hold_repeat_key(key, pressed); /* mouse fork */
     if (batched && key < 0xe0) {
         usb_process_batched_key((uint16_t)key, pressed);
         return;

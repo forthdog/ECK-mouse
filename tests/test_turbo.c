@@ -1,5 +1,5 @@
 /* Key turbo (keys/turbo.c): presses and releases at both rates (the global mouse speed: standard
- * 28 per second, slow 10), the key held on the keyboard, arming and its timeout, and the LED. */
+ * 28 per second, slow 12), the key held on the keyboard, arming and its timeout, and the LED. */
 #include <assert.h>
 #include <stdio.h>
 
@@ -55,13 +55,14 @@ static void test_presses(void) {
     downs = ups = 0;
     run(1036, 2044);
     assert(downs == 28 && ups == 28);
-    /* Fn+A (slow) in the up phase: the new rate at once, starting with a press; 10 per second, 50 / 50 */
+    /* Fn+A (slow) in the up phase: the new rate at once, starting with a press; 12 per second, 42 / 42 */
     slow = true;
-    assert(turbo_check_timeouts(2050) == 50 && key_down);
-    assert(turbo_check_timeouts(2100) == 50 && !key_down);
+    assert(turbo_check_timeouts(2050) == 42 && key_down);
+    assert(turbo_check_timeouts(2092) == 42 && !key_down);
     downs = ups = 0;
-    run(2150, 3150);
-    assert(downs == 10 && ups == 10);
+    run(2134, 3142); /* 12 periods */
+    assert(downs == 12 && ups == 12);
+    assert(turbo_check_timeouts(3142) == 42 && key_down);
     /* back to standard while down: restarts with a press (stays down), 18 ms */
     slow = false;
     assert(turbo_check_timeouts(3160) == 18 && key_down);
@@ -70,7 +71,7 @@ static void test_presses(void) {
     assert(turbo_check_timeouts(3196) == 18 && key_down);
     turbo_stop(3206, false);
     assert(!key_down && !turbo_has_active() && turbo_check_timeouts(3216) == portMAX_DELAY);
-    puts("  presses: standard 28 per second (18/18 ms), slow 10 (50/50), Fn+A changes it at once, stop");
+    puts("  presses: standard 28 per second (18/18 ms), slow 12 (42/42), Fn+A changes it at once, stop");
 }
 
 static void test_arm_and_change(void) {
@@ -209,12 +210,12 @@ static void test_led(void) {
         assert(turbo_led(t + 10, &blue, &orange) && !orange && !blue);
         assert(turbo_led(t + 35, &blue, &orange) && !orange && !blue);
     }
-    /* slow (Fn+A): 10 ms lit, 90 dark, from the change */
+    /* slow (Fn+A): 10 ms lit, 74 dark, from the change */
     slow = true;
     turbo_check_timeouts(9010);
     assert(turbo_led(9010, &blue, &orange) && orange && !blue && turbo_led_timeout(9010) == 10);
-    assert(turbo_led(9020, &blue, &orange) && !orange && !blue && turbo_led_timeout(9020) == 90);
-    assert(turbo_led(9110, &blue, &orange) && orange);
+    assert(turbo_led(9020, &blue, &orange) && !orange && !blue && turbo_led_timeout(9020) == 74);
+    assert(turbo_led(9094, &blue, &orange) && orange);
     /* the key held on the keyboard, or Cmd held: dark, still the turbo's */
     turbo_hold(true, 9200);
     assert(turbo_led(9210, &blue, &orange) && !orange && !blue && turbo_led_timeout(9210) == portMAX_DELAY);
@@ -238,7 +239,7 @@ static void test_led(void) {
     turbo_start(HID_KEY_Q, 10100);
     turbo_stop(10200, false); /* the lock or no host: no flashes */
     assert(!turbo_led(10200, &blue, &orange));
-    puts("  LED: arming, orange 100/100 flashes; repeating, orange for the first 10 ms of each press (every 36 / 100 ms), else dark; Esc: blue x2");
+    puts("  LED: arming, orange 100/100 flashes; repeating, orange for the first 10 ms of each press (every 36 / 84 ms), else dark; Esc: blue x2");
 }
 
 /* Repeating for long: the LED lights 10 ms at each press, both rates */
@@ -261,11 +262,11 @@ static void test_led_long(void) {
             if (orange) lit++;
             t += next < led ? next : led;
         }
-        /* 30 s / 36 ms: 834; slow from 130000, 12 ms into a press: it stays down, so 299 new downs */
-        assert(downs - d0 == (slow ? 299 : 834) && lit == (slow ? 300U : 834U));
+        /* 30 s / 36 ms: 834; slow from 130000, 12 ms into a press: it stays down, so 357 new downs of 358 */
+        assert(downs - d0 == (slow ? 357 : 834) && lit == (slow ? 358U : 834U));
     }
     turbo_stop(170000, false);
-    puts("  LED while repeating long: orange 10 ms at each press, 834 / 300 presses in 30 s");
+    puts("  LED while repeating long: orange 10 ms at each press, 834 / 358 presses in 30 s");
 }
 
 int main(void) {

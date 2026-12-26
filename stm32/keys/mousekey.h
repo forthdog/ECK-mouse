@@ -99,7 +99,7 @@ uint32_t mousekey_latched(void); /* the latched button's K_MS_BTN*, or 0 */
 void mousekey_lock_free(TickType_t now);
 /* The lock's auto click: button (K_MS_BTN1-5, 0 stops) clicks once per period, starting with a
  * press at now, down for half of it; unlocking stops it. The rate follows the global speed:
- * standard (start-up) 28 per second, slow 10 (keys/repeat.h); a slow toggle restarts the clicking
+ * standard (start-up) 28 per second, slow 12 (keys/repeat.h); a slow toggle restarts the clicking
  * at once at the new rate. */
 void mousekey_autoclick(uint32_t button, TickType_t now);
 uint32_t mousekey_autoclicking(void); /* the clicking button's K_MS_BTN*, or 0 */
@@ -110,7 +110,8 @@ void mousekey_autoclick_pause(bool paused, TickType_t now);
 /* The speed's flashes once at once, as after a slow toggle (the lock-on key while locked) */
 void mousekey_speed_show(TickType_t now);
 /* Global slow speed (Fn+A / ACCEL0, locked or not): RAM only, standard at start-up; also the
- * rate of auto click and key turbo (standard 28 per second, slow 10) */
+ * rate of auto click and key turbo (standard 28 per second, slow 12); slow turns hold repeat off
+ * (app/keyboard_fork.inc) */
 void mousekey_slow_toggle(TickType_t now);
 bool mousekey_slow(void);
 void mousekey_speed_reset(void); /* tests: start-up speeds, jiggle off */

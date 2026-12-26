@@ -283,7 +283,20 @@ static void test_leds_overlay(void) {
     assert(pwr_leds_overlay(&l, &was, &blue, &orange));
 }
 
+/* Mouse fork: start-up's blue is the slot number over Bluetooth, 1 s on over USB */
+static void test_boot_leds(void) {
+    assert(pwr_boot_shows_slot(false, false, false)); /* USB unplugged, switched on, woken: batteries */
+    assert(pwr_boot_shows_slot(false, false, true));
+    assert(!pwr_boot_shows_slot(false, true, false)); /* batteries inserted: turns off (orange) */
+    assert(!pwr_boot_shows_slot(false, true, true));
+    assert(!pwr_boot_shows_slot(true, false, false)); /* USB */
+    assert(!pwr_boot_shows_slot(true, true, false));
+    assert(pwr_boot_shows_slot(true, false, true)); /* USB power, Bluetooth selected */
+    assert(pwr_boot_shows_slot(true, true, true));
+}
+
 int main(void) {
+    test_boot_leds();
     test_leds_overlay();
     test_full_off();
     test_empty_off();

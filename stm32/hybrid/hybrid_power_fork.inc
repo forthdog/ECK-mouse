@@ -4,7 +4,9 @@
  *   and 15 min unlinked while awake turns it off (pwr_full_off_left, pwr_unlinked_off_due)
  * - every power-off lights orange 1 s (deep sleep itself stays dark)
  * - jiggle, auto click and key turbo keep it awake, and stop at 5 % on batteries
+ * - start-up over Bluetooth blinks the slot number (pwr_boot_shows_slot)
  * - the power module's LEDs through pwr_leds_overlay, which tells the mouse lock when they end */
+#include "app_usb_hid.h"
 #include "mousekey.h"
 #include "turbo.h"
 
@@ -38,6 +40,14 @@ static bool fork_full_off(uint32_t lines) {
     pins_idle();
     PWR->CR |= PWR_CR_ULP;
     return false;
+}
+
+/* hybrid_power_tick, start-up: over Bluetooth blue blinks the slot number, as a light press of the
+ * switch, instead of 1 s on, which means USB (owner, 2026-12-26) */
+static void fork_boot_leds(void) {
+    if (!pwr_boot_shows_slot(s_boot_usb, s_cold, hid_alt_preferred())) return;
+    hybrid_ble_boot_flash_skip();
+    pwr_blink_start(&s_blue, hybrid_ble_slot(), SLOT_BLINK_HALF);
 }
 
 /* step(): at 5 % on batteries jiggle, auto click and key turbo stop (no flashes) */

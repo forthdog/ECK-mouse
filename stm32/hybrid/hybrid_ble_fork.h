@@ -15,4 +15,7 @@ bool hybrid_update_allowed(void);
 /* The nRF52 update command's operation op: the chord to begin one, then until its end (update_gate_fork.h) */
 bool hybrid_nrf_update_allowed(uint8_t op);
 
+/* No 1 s blue after this start-up: the slot number is shown instead (hybrid_power_fork.inc) */
+void hybrid_ble_boot_flash_skip(void);
+
 #endif /* HYBRID_BLE_FORK_H */

@@ -353,6 +353,7 @@ void hybrid_power_tick(TickType_t now) {
         RCC->CSR |= RCC_CSR_RMVF;
         s_step_at = s_key_at = s_pairing_at = s_standby_at = s_unlinked_at = now; /* mouse fork: + unlinked */
         pwr_batt_filter_init(&s_batt, batt_raw());
+        fork_boot_leds(); /* mouse fork: the slot number over Bluetooth */
         /* A press held through boot (power-on, recovery) does nothing until released. */
         s_sw.state = s_switch.pressed = s_switch.fired = switch_raw();
     }

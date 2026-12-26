@@ -42,4 +42,9 @@ bool pwr_unlinked_off_due(const pwr_auto_t *a);
  * PWR_REPEATS_STOP_LEVEL (5 %) or worse */
 bool pwr_repeats_stop(uint8_t level, bool usb_power);
 
+/* Start-up's blue: true = the Bluetooth slot number (batteries, also after USB is unplugged: the
+ * keyboard restarts then; or Bluetooth selected), false = 1 s on (USB; batteries just inserted,
+ * which only turns it off) */
+bool pwr_boot_shows_slot(bool usb_power, bool cold, bool prefer_ble);
+
 #endif /* HYBRID_POWER_LOGIC_FORK_H */

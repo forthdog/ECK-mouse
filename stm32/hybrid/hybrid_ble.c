@@ -831,6 +831,10 @@ static void flash_led(void) {
     s_flash_at = xTaskGetTickCount();
 }
 
+void hybrid_ble_boot_flash_skip(void) { /* mouse fork */
+    s_flash_at = xTaskGetTickCount() - pdMS_TO_TICKS(FLASH_MS);
+}
+
 static void swallow(uint32_t key) {
     for (unsigned i = 0; i < MAX_SWALLOWED; i++) {
         if (!s_swallowed[i]) {

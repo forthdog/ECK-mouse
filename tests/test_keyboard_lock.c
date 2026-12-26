@@ -890,5 +890,158 @@ int main(void) {
     fnl[POS_J] = K_MS_BTN1;
     fnl[POS_K] = K_NULL;
     puts("keyboard no host: the lock, jiggle, key turbo and Globe keys do nothing and show nothing; the host going ends the lock and jiggle and slow speed, blue twice once, not after a host switch");
+
+    /* Hold repeat (owner, 2026-12-25): the eight keys, after 250 ms, 18 ms down / 18 ms up */
+    base[POS_CTRL] = HID_KEY_CONTROL_LEFT;
+    base[POS_J] = HID_KEY_J;
+    base[POS_E] = HID_KEY_SHIFT_LEFT;
+    fnl[POS_E] = fnl[POS_J] = K_NULL;
+    turbo_reset();
+    assert(!mousekey_slow());
+    const uint8_t rep[] = {HID_KEY_BACKSPACE, HID_KEY_DELETE, HID_KEY_PAGE_UP, HID_KEY_PAGE_DOWN, HID_KEY_ARROW_RIGHT,
+                           HID_KEY_ARROW_LEFT, HID_KEY_ARROW_DOWN, HID_KEY_ARROW_UP};
+    for (unsigned k = 0; k < 256; k++) { /* exactly these keys */
+        bool in = false;
+        for (unsigned i = 0; i < sizeof(rep); i++) in |= rep[i] == k;
+        assert(hold_repeat_ok(k) == in);
+    }
+#define HR_RUN(from, to) for (TickType_t t = (from); t < (to); t++) fork_check_timeouts(at(t), portMAX_DELAY)
+    TickType_t H = g_mock_ticks + 1000U;
+    for (unsigned i = 0; i < sizeof(rep); i++, H += 5000U) {
+        base[POS_K] = rep[i];
+        at(H);
+        events = s_key_events;
+        press(POS_K);
+        assert(fork_check_timeouts(H, portMAX_DELAY) == 250U);
+        HR_RUN(H, H + 268);
+        assert(s_down[rep[i]] && s_key_events == events + 1); /* one press so far */
+        HR_RUN(H + 268, H + 286);
+        assert(!s_down[rep[i]] && s_key_events == events + 2);
+        HR_RUN(H + 286, H + 304);
+        assert(s_down[rep[i]] && s_key_events == events + 3);
+        HR_RUN(H + 304, H + 250 + 360); /* ten periods in all: 1 + 9 presses, 10 releases */
+        assert(s_key_events == events + 20);
+        release(POS_K); /* let go: up, and nothing more */
+        assert(!s_down[rep[i]]);
+        events = s_key_events;
+        HR_RUN(H + 610, H + 1500);
+        assert(s_key_events == events && !s_down[rep[i]]);
+    }
+    base[POS_K] = HID_KEY_BACKSPACE;
+    /* A tap: its press and release only */
+    at(H);
+    events = s_key_events;
+    press(POS_K);
+    HR_RUN(H, H + 249);
+    release(POS_K);
+    HR_RUN(H + 249, H + 900);
+    assert(s_key_events == events + 2);
+    H += 2000;
+    /* Shift pressed and released meanwhile, and Fn: it goes on */
+    at(H);
+    press(POS_K);
+    HR_RUN(H, H + 270); /* up */
+    assert(!s_down[HID_KEY_BACKSPACE]);
+    press(POS_E);
+    HR_RUN(H + 270, H + 290);
+    assert(s_hr_key && s_down[HID_KEY_BACKSPACE] && s_down[HID_KEY_SHIFT_LEFT]);
+    release(POS_E);
+    base[POS_E] = MO(1);
+    press(POS_E);
+    release(POS_E);
+    assert(s_hr_key);
+    /* Ctrl pressed while it is up: over, and no Ctrl + Backspace is sent */
+    HR_RUN(H + 290, H + 306);
+    assert(!s_down[HID_KEY_BACKSPACE]);
+    press(POS_CTRL);
+    events = s_key_events;
+    HR_RUN(H + 306, H + 1500);
+    assert(!s_down[HID_KEY_BACKSPACE] && s_key_events == events);
+    release(POS_K);
+    /* Ctrl held first: left to the host */
+    press(POS_K);
+    events = s_key_events;
+    HR_RUN(H + 1500, H + 2500);
+    assert(s_down[HID_KEY_BACKSPACE] && s_key_events == events);
+    release(POS_K);
+    release(POS_CTRL);
+    H += 3000;
+    /* Another key pressed while it is up: back down (still held), and over; a letter never repeats */
+    at(H);
+    press(POS_K);
+    HR_RUN(H, H + 270);
+    assert(!s_down[HID_KEY_BACKSPACE]);
+    press(POS_J);
+    assert(s_down[HID_KEY_BACKSPACE] && s_down[HID_KEY_J]);
+    events = s_key_events;
+    HR_RUN(H + 270, H + 1500);
+    assert(s_key_events == events);
+    release(POS_J);
+    release(POS_K);
+    assert(!s_down[HID_KEY_BACKSPACE] && !s_down[HID_KEY_J]);
+    H += 2000;
+    /* The host goes: over */
+    at(H);
+    press(POS_K);
+    HR_RUN(H, H + 270);
+    mousekey_host_set(false);
+    events = s_key_events;
+    HR_RUN(H + 270, H + 1500);
+    assert(s_key_events == events);
+    release(POS_K);
+    mousekey_host_set(true);
+    H += 2000;
+    /* Slow (Fn+A) is the off switch: each of the keys is one press and one release, however long */
+    fnl[POS_J] = K_MS_ACCEL0;
+    base[POS_E] = MO(1);
+    at(H);
+    base[POS_K] = HID_KEY_ARROW_DOWN;
+    press(POS_K); /* pressed at the standard speed: Fn+A ends it with the key back down */
+    HR_RUN(H, H + 270);
+    assert(!s_down[HID_KEY_ARROW_DOWN]);
+    press(POS_E); /* Fn (the layer itself is fn_on in these tests) */
+    fn_on = true;
+    press(POS_J);
+    release(POS_J);
+    fn_on = false;
+    release(POS_E);
+    assert(mousekey_slow() && s_down[HID_KEY_ARROW_DOWN]);
+    events = s_key_events;
+    HR_RUN(H + 270, H + 1500);
+    assert(s_key_events == events && s_down[HID_KEY_ARROW_DOWN]);
+    release(POS_K);
+    assert(!s_down[HID_KEY_ARROW_DOWN]);
+    H += 2000;
+    for (unsigned i = 0; i < sizeof(rep); i++, H += 2000U) {
+        base[POS_K] = rep[i];
+        at(H);
+        events = s_key_events;
+        press(POS_K);
+        HR_RUN(H, H + 1500);
+        assert(s_down[rep[i]] && s_key_events == events + 1);
+        release(POS_K);
+        assert(!s_down[rep[i]] && s_key_events == events + 2);
+    }
+    at(H); /* pressed while slow, Fn+A meanwhile: not until it is pressed again */
+    press(POS_K);
+    press(POS_E); /* Fn (the layer itself is fn_on in these tests) */
+    fn_on = true;
+    press(POS_J);
+    release(POS_J);
+    fn_on = false;
+    release(POS_E);
+    assert(!mousekey_slow());
+    events = s_key_events;
+    HR_RUN(H, H + 1000);
+    assert(s_key_events == events);
+    release(POS_K);
+    H += 2000;
+    at(H);
+    events = s_key_events;
+    press(POS_K);
+    HR_RUN(H, H + 286);
+    assert(s_key_events == events + 2);
+    release(POS_K);
+    puts("keyboard hold repeat: arrows, Page Up / Down, Backspace and Delete after 250 ms; Shift and Fn keep it, other keys, Ctrl and no host end it; off while slow (Fn+A)");
     return 0;
 }

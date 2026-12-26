@@ -104,7 +104,7 @@ Mouse fork: its own code sits in `*_fork.inc` / `*_fork.h` files beside the upst
 
 ## This fork: mouse keys
 
-This firmware is ECK with a mouse fork for the ANSI Hybrid: mouse keys, the mouse lock (with latch and auto click), mouse jiggle, key turbo and a Globe key. The fork's owner uses it on an **HHKB Professional Hybrid Type-S, white, ANSI (`PD-KB800WS`)**; every ANSI Hybrid runs the same `hybrid` build ([models](docs/models.md)). The default keymap (from claude.138) holds the mouse keys: Space is SpaceFn (tap Space, hold Fn), right Alt is Globe (right Alt outside Mac mode), and the Fn layer has the mouse keys, Lock on/off, key turbo and jiggle, with volume and Eject on Z X C V. Vial can change any of them (Mouse keys and User tabs); a keyboard that already holds a keymap keeps it until Vial's reset. Every rule and timing: [Vial](docs/vial.md). The stock pictures still apply: [layers](docs/layers.svg), [DIP switches](docs/dip-switches.svg), [LED patterns](docs/led-patterns.svg) (JIS: [layers](docs/layers-jis.svg), [DIP switches](docs/dip-switches-jis.svg); R3S: [LEDs](docs/r3s-leds.svg)).
+This firmware is ECK with a mouse fork for the ANSI Hybrid: mouse keys, the mouse lock (with latch and auto click), mouse jiggle, key turbo, hold repeat (arrows, Page Up / Down, Backspace and Delete) and a Globe key. The fork's owner uses it on an **HHKB Professional Hybrid Type-S, white, ANSI (`PD-KB800WS`)**; every ANSI Hybrid runs the same `hybrid` build ([models](docs/models.md)). The default keymap (from claude.138) holds the mouse keys: Space is SpaceFn (tap Space, hold Fn), right Alt is Globe (right Alt outside Mac mode), and the Fn layer has the mouse keys, Lock on/off, key turbo and jiggle, with volume and Eject on Z X C V. Vial can change any of them (Mouse keys and User tabs); a keyboard that already holds a keymap keeps it until Vial's reset. Every rule and timing: [Vial](docs/vial.md). The stock pictures still apply: [layers](docs/layers.svg), [DIP switches](docs/dip-switches.svg), [LED patterns](docs/led-patterns.svg) (JIS: [layers](docs/layers-jis.svg), [DIP switches](docs/dip-switches-jis.svg); R3S: [LEDs](docs/r3s-leds.svg)).
 
 **Space (SpaceFn, `LT1(KC_SPC)` in Vial)** is a hold-tap key: a tap types Space, a hold is Fn (layer 1, the mouse keys). How it decides:
 
@@ -127,7 +127,7 @@ The fork's LED patterns:
 
 **Mac users:** with ECK's IDs macOS treats the keyboard as a third-party keyboard, so some Apple-keyboard behaviour (such as Globe + arrow keys) is missing. If you need it, you can look into using Apple's USB and Bluetooth vendor and product IDs yourself as a special case, in your own build and at your own risk; this fork doesn't ship them or give their values.
 
-**Tested only on the owner's keyboard:** the mouse fork was developed and tested on one keyboard, the owner's `PD-KB800WS`, with a Mac, over USB and Bluetooth (up to claude.137). claude.138, the first release with ECK's own IDs, has not yet been run on a keyboard; claude.139's speed changes were tested on it with the fork's own IDs (as claude.137w5-w7). No other keyboard or model has run the fork; the **Tested** entries in the table at the top are upstream ECK's.
+**Tested only on the owner's keyboard:** the mouse fork was developed and tested on one keyboard, the owner's `PD-KB800WS`, with a Mac, over USB and Bluetooth (up to claude.137). claude.138 was the first release with ECK's own IDs; claude.139's speed changes were tested on it in builds with other IDs (claude.137w5-w7), and the changes in claude.145 (hold repeat, the slow rate and the start-up LED) have run on it since as claude.140-144, also with other IDs. The release builds themselves, with ECK's IDs, have not been run on a keyboard. No other keyboard or model has run the fork; the **Tested** entries in the table at the top are upstream ECK's.
 
 **Firmware updates need the chord** on the keyboard first (Fn + Ctrl + U, two orange blinks), over USB too: [updates](docs/hybrid-update.md#2-updating-eck).
 
@@ -147,7 +147,7 @@ The cursor and the wheel speed up the longer a key is held (QMK's accelerated mo
 | Wheel max speed | 8 | Top wheel rate, × the first: the interval shrinks to wheel interval ÷ this (10 ms by default) |
 | Wheel time to max | 40 | Ramp time, × wheel interval (3.2 s by default) |
 
-**Recommended: set Step size to 2** (the owner's setting). The default 8 (QMK's) moves too far for fine work; with 2 the top step is 20 counts. Vial's reset puts 8 back, so set it again after a reset.
+**Recommended: set Step size to 2,** or 1 for the finest control (the owner's setting now; the other eight are at their defaults). The default 8 (QMK's) moves too far for fine work; with 2 the top step is 20 counts, with 1 it is 10. Vial's reset puts 8 back, so set it again after a reset.
 
 How a held key moves, and the fork's changes from QMK:
 
@@ -156,9 +156,44 @@ How a held key moves, and the fork's changes from QMK:
 - **Slow speed (ACCEL0, Fn + A; a toggle, standard at start-up):** 2/3 of the speed, the same timing and ramp time: the cursor's step is scaled, the fraction carried to the next step, and the wheel steps at 2/3 of the rate. QMK holds a quarter of top speed instead. Outside the mouse lock each press shows the new speed on the LEDs (two flashes slow, one standard).
 - **ACCEL1 / ACCEL2 held** (not in the default keymap): half or full top speed from the press on.
 - **In the mouse lock, Fn held:** twice the speed, ramp included; while slow, half the slow speed (a third of standard). Every mode keeps standard's timing.
-- **Mouse buttons 1-5 work;** 6-8 do nothing. Auto click and key turbo have their own rates (standard 28 per second, slow 10), set by the same slow toggle, not by these settings.
+- **Mouse buttons 1-5 work;** 6-8 do nothing. Auto click and key turbo have their own rates (standard 28 per second, slow 12), set by the same slow toggle, not by these settings.
 
 Every detail: [Vial](docs/vial.md) (Mouse keys, Mouse lock).
+
+### Hold repeat
+
+Hold one of these keys and the keyboard itself releases and presses it over and over, faster than the computer's own key repeat (since claude.140):
+
+| Key | Default keymap (ANSI) |
+| --- | --- |
+| Arrows: up, down, left, right | Fn + `[`, `/`, `;`, `'` |
+| Page Up, Page Down | Fn + L, Fn + `.` |
+| Backspace | Delete (above Return) |
+| Delete (forward) | Fn + `` ` `` (top right corner) |
+
+| Parameter | Value | Change it |
+| --- | --- | --- |
+| Start | After 250 ms held; a shorter press is one ordinary press | `HOLD_REPEAT_MS` |
+| Rate | 27.8 per second: 18 ms down, 18 ms up | `REPEAT_FAST_PERIOD_MS` (36; also auto click and key turbo) |
+| On / off | On at the standard speed (start-up); off while slow | Fn + A |
+| With Shift | Repeats (selecting text) | |
+| With Cmd, Ctrl, Option or Globe | Doesn't start; the computer repeats the key | |
+| Another key pressed | Ends it until the key is pressed again | |
+
+- **It goes by the key sent,** not its position, so it follows these keys wherever Vial puts them, in the mouse lock too (Backspace and Delete end a latch there instead).
+- **Other keys** repeat with key turbo: Fn + Y, then the key; Esc stops it.
+- **Games, or software that needs a key really held down,** see it going up and down: press Fn + A for slow, and it is held as usual.
+- No Vial or VIA setting and no LED: the values in the last column are constants in the source ([build your own](#build-test-flash)).
+
+### Rates and speed: Fn + A
+
+One toggle, standard at start-up and after a lost or switched host, sets all of these:
+
+| | Standard | Slow |
+| --- | --- | --- |
+| Cursor and wheel | × 1 | × 2/3 |
+| Auto click, key turbo | 27.8 per second (18 / 18 ms) | 11.9 per second (42 / 42 ms, `REPEAT_SLOW_PERIOD_MS` 84) |
+| Hold repeat | On | Off |
 
 ### Times at a glance
 
@@ -173,7 +208,9 @@ The fork's timers and ECK's, in one place (details: [Vial](docs/vial.md), [overv
 | Mouse lock | Unlocks by itself after 15 min without a key press (blue 500 ms) |
 | Latch | Lets go after 60 s without input (blue twice) |
 | Auto click | Starts with Fn + the latched button within 1 s of the latch |
-| Auto click and key turbo rate | Standard 28 per second (18 ms down, 18 ms up), slow 10 per second (50 / 50 ms) |
+| Auto click and key turbo rate | Standard 28 per second (18 ms down, 18 ms up), slow 12 per second (42 ms down, 42 ms up; macOS's default key repeat is 12 per second too) |
+| Hold repeat | Starts after 250 ms held; 28 per second (18 / 18 ms), at the standard speed only |
+| Start-up LED | Over USB: blue 1 s. Over Bluetooth (batteries, USB just unplugged, or Bluetooth selected): blue blinks the slot number |
 | Key turbo | Armed with no key pressed for 10 s: disarms (blue twice) |
 | Mouse jiggle | Moves the cursor 1 count right and back after 30 s without input |
 
@@ -183,7 +220,7 @@ Jiggle, auto click and key turbo count as key presses for the auto power-off whi
 
 The keyboard (STM32) firmware can't be updated over Bluetooth: use USB. The Bluetooth (nRF52) firmware still updates over Bluetooth with `hybrid_update.py nrf --bluetooth`, but not from the web flasher, whose **Update over Bluetooth** does the STM32 first and stops there.
 
-- **Why:** a Bluetooth update stages the new STM32 image in Bank 1, above the boot stub and below the install header at `0x0800FF80`, which leaves room for 61,312 bytes (`STAGE_MAX` = `0xEF80`, `stm32/hybrid/bank1_stage.h`). The boot stub then copies it to Bank 2. With the mouse fork the STM32 image is about 62,400 bytes, over that limit by about 1 KB. Over USB, ST's DFU loader writes Bank 2 directly, which has room for the whole image.
+- **Why:** a Bluetooth update stages the new STM32 image in Bank 1, above the boot stub and below the install header at `0x0800FF80`, which leaves room for 61,312 bytes (`STAGE_MAX` = `0xEF80`, `stm32/hybrid/bank1_stage.h`). The boot stub then copies it to Bank 2. With the mouse fork the STM32 image is about 63,000 bytes, over that limit by about 1.7 KB. Over USB, ST's DFU loader writes Bank 2 directly, which has room for the whole image.
 - **What you see:** `hybrid_update.py stm32 --bluetooth` stops with "the STM32 image is N bytes; Bluetooth staging holds 61312", and the web flasher's **Update over Bluetooth** with "the keyboard firmware is N bytes; Bluetooth updates hold 61312". Nothing is written, and the keyboard keeps its firmware (the web flasher then skips the nRF52 too).
 - **What to do:** plug in USB, press Fn + Ctrl + U, then `hybrid_update.py stm32 build/hybrid/eck_hybrid.hfb` (or the web flasher's USB update).
 - **Not a fix:** the limit is set by the boot stub that keyboards already have installed (it reads `STAGE_MAX` and the header at `0x0800FF80`), so raising it would need a new boot stub on every keyboard and less space for it. Bluetooth updates for the STM32 would come back only if the image shrinks below 61,312 bytes.

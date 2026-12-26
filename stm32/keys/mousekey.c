@@ -25,7 +25,7 @@
 #define DIR_LEFT 0x04
 #define DIR_RIGHT 0x08
 
-/* Auto click's two rates (standard 28 per second, slow 10) and press rhythm: keys/repeat.h (shared
+/* Auto click's two rates (standard 28 per second, slow 12) and press rhythm: keys/repeat.h (shared
  * with key turbo) */
 #define MK_BUTTONS 5 /* the report has buttons 1-5; BTN6-8 do nothing */
 #define MK_JIGGLE_IDLE_MS 30000U /* jiggle: after this long without input */

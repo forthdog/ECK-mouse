@@ -157,9 +157,11 @@ def fn_panel(oy):
         "Mouse keys work with Fn held, over USB and Bluetooth. Slow speed (Fn + A) toggles a slower cursor, wheel, "
         "auto click and turbo; it is standard again at start-up and when the host is lost or switched.",
         "Jiggle (Fn + ]): after 30 s without input it nudges the cursor 1 right and back; any key but Fn turns it off. "
-        "Key turbo (Fn + Y): the next key pressed repeats at 28 per second (slow: 10); Esc stops it.",
+        "Key turbo (Fn + Y): the next key pressed repeats at 28 per second (slow: 12); Esc stops it.",
         "Globe (right Alt, Mac mode only; right Alt in Win and HHK mode): a tap does what macOS's Globe key does; "
         "held, the Fn layer's arrows ([ ; ' /) work without Fn.",
+        "Hold repeat: an arrow, Page Up, Page Down, Backspace or Delete held for 250 ms repeats at 28 per second, "
+        "at the standard speed only (Fn + A switches it off), and not with Cmd, Ctrl, Option or Globe held.",
         "Layers 2 and 3 (System 2) hold the same keys."])
 
 
@@ -198,7 +200,7 @@ def lock_panel(oy):
         "Globe is held (not Shift) the lock steps aside, so shortcuts such as Cmd + W or Cmd + click work.",
         "Fn held moves the cursor and wheel at twice the speed. Latch (drag): hold Fn and press a button (or Space); "
         "it stays down after release. That button again lets go; Esc or Lock off lets go and unlocks.",
-        "Auto click: while latched, Fn + the same button again within 1 s clicks it 28 times a second (slow: 10). "
+        "Auto click: while latched, Fn + the same button again within 1 s clicks it 28 times a second (slow: 12). "
         "Delete ends a latch or auto click and stays locked.",
         "The lock ends by itself after 15 min without a key press, when the host is lost or switched, and at power-off."])
 
@@ -227,7 +229,7 @@ ROWS = [
         ("Locked, slow speed", "As locked, but two flashes every 1.5 s",
          [(0, 500, ORANGE)] + blinks(2, 100, ORANGE, 1000) + blinks(2, 100, ORANGE, 2500)),
         ("Button latched", "One 300 ms flash every second (slow or not)", ticks(1000, 300, ORANGE)),
-        ("Auto click", "Orange for the first 10 ms of each click (28 a second; slow: 10), nothing else",
+        ("Auto click", "Orange for the first 10 ms of each click (28 a second; slow: 12), nothing else",
          ticks(36, 10, ORANGE)),
         ("Key that does nothing", "Orange while it is held, then 1 s without the periodic flash",
          [(0, 400, ORANGE)] + blinks(1, 100, ORANGE, 1400)),
@@ -241,13 +243,15 @@ ROWS = [
     ("Key turbo and jiggle", [
         ("Turbo armed", "After the turbo key: orange 100 ms on, 100 ms off until a key is chosen",
          blinks(15, 100, ORANGE)),
-        ("Turbo repeating", "Orange for the first 10 ms of each press (28 a second; slow: 10)", ticks(36, 10, ORANGE)),
+        ("Turbo repeating", "Orange for the first 10 ms of each press (28 a second; slow: 12)", ticks(36, 10, ORANGE)),
         ("Turbo stopped", "Esc, or 10 s armed with no key: two blue flashes", blinks(2, 100, BLUE)),
         ("Jiggle on, each jiggle", "Blue, orange, blue, 100 ms each (only jiggle uses this pattern)",
          [(0, 100, BLUE), (100, 200, ORANGE), (200, 300, BLUE)]),
         ("Jiggle off", "Any key but Fn: two blue flashes (one at 5 % battery)", blinks(2, 100, BLUE)),
     ]),
     ("Other fork signals", [
+        ("Start-up over Bluetooth", "On batteries (also after USB is unplugged) or with Bluetooth selected: blue blinks "
+         "the slot number (slot 2 shown); over USB blue is on 1 s", blinks(2, 300, BLUE)),
         ("Globe held", "Blue stays on while Globe is held (Mac mode)", [(0, 2000, BLUE)]),
         ("Host lost", "USB unplugged or asleep, or Bluetooth disconnected: two blue flashes; lock, jiggle and "
          "turbo end", blinks(2, 100, BLUE)),
