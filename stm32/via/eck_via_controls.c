@@ -99,10 +99,10 @@ bool eck_via_command(uint8_t const *request, uint8_t *response) {
     }
 #endif
 #ifdef BOARD_CHORD_KEY
-#define ECK_ID_CHORD_KEY 37 /* the Fn chords' second key: 0 Ctrl, 1 the left Alt */
+#define ECK_ID_CHORD_KEY 37 /* the Fn chords' second key: 0 Ctrl, 1 the left Alt, 2 the right Alt (mouse fork) */
     if (id == ECK_ID_CHORD_KEY) {
         if (request[0] == 0x08) response[3] = eck_get_chord_key();
-        else if (request[0] != 0x07 || request[3] > 1) return false;
+        else if (request[0] != 0x07 || request[3] > 2) return false;
         else eck_set_chord_key(request[3]);
         return true;
     }

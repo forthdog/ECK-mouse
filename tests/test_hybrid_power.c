@@ -1,5 +1,6 @@
 #define HHKB_HYBRID 1
 #include <assert.h>
+#include <string.h>
 #include "hybrid_power_logic.c"
 
 static void test_battery(void) {
@@ -295,7 +296,37 @@ static void test_boot_leds(void) {
     assert(pwr_boot_shows_slot(true, true, true));
 }
 
+/* Mouse fork: slots 1-4 blink blue n times, 5-8 orange once, then blue n - 4 times; orange and blue
+ * never at once, and blue stays busy through the orange */
+static void test_slot_blink(void) {
+    pwr_blink_t blue = {0}, orange = {0};
+    uint8_t wait = 0;
+    for (uint8_t slot = 1; slot <= 8; slot++) {
+        pwr_slot_blink_start(&blue, &orange, &wait, slot, 3);
+        char seq[40] = {0}, want[40] = {0};
+        for (int i = 0; i < 39; i++) {
+            bool busy = pwr_blink_busy(&blue);
+            bool b = pwr_slot_blink_step(&blue, &wait), o = pwr_blink_step(&orange);
+            assert(!(b && o) && (busy || (!b && !o)));
+            seq[i] = b ? 'b' : o ? 'o' : '.';
+            want[i] = '.';
+        }
+        int n = slot > 4 ? slot - 4 : slot, at = slot > 4 ? 6 : 0;
+        if (slot > 4) memcpy(want, "ooo", 3);
+        for (int k = 0; k < n; k++) memcpy(&want[at + 6 * k], "bbb", 3);
+        assert(!strcmp(seq, want));
+        assert(!pwr_blink_busy(&blue) && !pwr_blink_busy(&orange) && !wait);
+    }
+    // Slot 2 chosen during slot 7's orange: the orange ends, blue blinks twice.
+    pwr_slot_blink_start(&blue, &orange, &wait, 7, 3);
+    (void)pwr_slot_blink_step(&blue, &wait);
+    assert(pwr_blink_step(&orange));
+    pwr_slot_blink_start(&blue, &orange, &wait, 2, 3);
+    assert(!pwr_blink_step(&orange) && !wait && count_blinks(&blue, 50) == 2);
+}
+
 int main(void) {
+    test_slot_blink();
     test_boot_leds();
     test_leds_overlay();
     test_full_off();

@@ -269,7 +269,7 @@ static uint8_t peer_slot(pm_peer_id_t id) {
 }
 
 /* Each slot is a separate keyboard to hosts: slot 1 keeps the chip's own static address,
- * slots 2-4 change its lowest byte, so a host bonded in one slot never sees another. */
+ * slots 2-8 change its lowest byte, so a host bonded in one slot never sees another. */
 static void slot_address_set(void) {
     ble_gap_addr_t addr = {.addr_type = BLE_GAP_ADDR_TYPE_RANDOM_STATIC};
     uint32_t a0 = NRF_FICR->DEVICEADDR[0], a1 = NRF_FICR->DEVICEADDR[1];

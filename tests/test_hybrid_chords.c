@@ -26,7 +26,7 @@ int main(void) {
     assert(keymap[0][POS_W] == K_W && keymap[0][POS_M] == K_M);
 
     uint8_t slot = 0;
-    // Fn+Ctrl+1..4: select; in standby pair; with Delete held forget.
+    // Fn+Ctrl+1..8: select; in standby pair; with Delete held forget.
     assert(hybrid_chord(POS_1, true, false, false, false, &slot) == CHORD_SELECT && slot == 1);
     assert(hybrid_chord(POS_4, true, false, false, false, &slot) == CHORD_SELECT && slot == 4);
     assert(hybrid_chord(POS_1 + 1, true, false, true, false, &slot) == CHORD_PAIR && slot == 2);
@@ -34,7 +34,14 @@ int main(void) {
     assert(hybrid_chord(POS_1 + 2, true, true, false, false, &slot) == CHORD_SELECT); // Delete needs standby
     // Fn+Ctrl+0: USB. Fn+Ctrl+other keys: nothing.
     assert(hybrid_chord(POS_0, true, false, false, false, &slot) == CHORD_USB);
-    assert(hybrid_chord(POS_1 + 4, true, false, false, false, &slot) == CHORD_NONE); // 5
+    assert(keymap[1][POS_8] == K_F8 && keymap[0][POS_8] == K_8);
+    for (int n = 5; n <= 8; n++) { // mouse fork: slots 5-8
+        assert(hybrid_chord(POS_1 + n - 1, true, false, false, false, &slot) == CHORD_SELECT && slot == n);
+        assert(hybrid_chord(POS_1 + n - 1, true, false, true, false, &slot) == CHORD_PAIR && slot == n);
+        assert(hybrid_chord(POS_1 + n - 1, true, true, true, false, &slot) == CHORD_DELETE && slot == n);
+        assert(hybrid_chord(POS_1 + n - 1, false, false, false, false, &slot) == CHORD_NONE);
+    }
+    assert(hybrid_chord(POS_8 + 1, true, false, false, false, &slot) == CHORD_NONE); // 9
     // Fn+Ctrl+Q standby, Fn+Ctrl+X cancels only while pairing or in standby, Fn+Ctrl+Z+Delete in standby
     // clears. Without Ctrl, Q, X and Z are the keymap's (PFU's chords took Fn alone).
     assert(hybrid_chord(POS_Q, true, false, false, false, &slot) == CHORD_STANDBY);

@@ -252,6 +252,8 @@ ROWS = [
     ("Other fork signals", [
         ("Start-up over Bluetooth", "On batteries (also after USB is unplugged) or with Bluetooth selected: blue blinks "
          "the slot number (slot 2 shown); over USB blue is on 1 s", blinks(2, 300, BLUE)),
+        ("Bluetooth slot 5-8", "Selected, at start-up, or a light press of the switch: orange once, then blue 1-4 times "
+         "(slot 7 shown)", [(0, 300, ORANGE)] + [(600 + 600 * i, 900 + 600 * i, BLUE) for i in range(3)]),
         ("Globe held", "Blue stays on while Globe is held (Mac mode)", [(0, 2000, BLUE)]),
         ("Host lost", "USB unplugged or asleep, or Bluetooth disconnected: two blue flashes; lock, jiggle and "
          "turbo end", blinks(2, 100, BLUE)),

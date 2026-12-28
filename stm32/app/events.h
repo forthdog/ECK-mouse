@@ -18,7 +18,7 @@ void events_hid_leds(uint8_t leds);
 /* Board module handlers. */
 void dip_modes_early_init(void);
 bool dip_modes_matrix_change(uint8_t row, uint8_t col, bool pressed);
-/* Physical Fn (or SW4's left ◇) and chord key (Ctrl, or the left Alt: VIA setting) held, whatever
+/* Physical Fn (or SW4's left ◇) and chord key (Ctrl, or the left or right Alt: VIA setting) held, whatever
  * the keymap holds there. */
 bool hhkb_fn_held(void);
 bool hhkb_chord_mod_held(void);

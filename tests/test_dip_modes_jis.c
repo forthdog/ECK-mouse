@@ -94,6 +94,12 @@ int main(void) {
     assert(key(POS_W, true) && key(POS_W, false) && s_mode == MODE_MAC);
     assert(key(POS_LGUI, false));
     key(POS_FN, false);
+    // Right Alt (mouse fork): position 64, past the first word of held keys.
+    chord_key = 2;
+    key(POS_FN, true);
+    assert(key(POS_RALT, true) && hhkb_chord_mod_held());
+    assert(key(POS_W, true) && key(POS_W, false) && key(POS_RALT, false) && !hhkb_chord_mod_held());
+    key(POS_FN, false);
     chord_key = 0;
     return 0;
 }

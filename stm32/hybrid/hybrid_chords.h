@@ -4,9 +4,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Hybrid Bluetooth chords, all Fn+Ctrl (PFU's Q, X and Z+Delete take Fn only): 1..4 select a host
- * slot, 0 USB; Q pairing standby, then 1..4 pairs, Delete+1..4 forgets a host and Delete+Z forgets
- * all; X cancels; U allows Bluetooth firmware updates for 5 minutes. */
+/* Hybrid Bluetooth chords, all Fn+Ctrl (PFU's Q, X and Z+Delete take Fn only): 1..8 select a host
+ * slot (mouse fork; upstream 1..4), 0 USB; Q pairing standby, then 1..8 pairs, Delete+1..8 forgets
+ * a host and Delete+Z forgets all; X cancels; U allows Bluetooth firmware updates for 5 minutes. */
 typedef enum {
     CHORD_NONE,
     CHORD_SELECT,    /* *slot */

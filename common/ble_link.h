@@ -13,7 +13,7 @@
 
 #define BLE_LINK_FRAME_LEN 32U
 #define BLE_LINK_DATA_MAX  27U
-#define BLE_LINK_VERSION   10U
+#define BLE_LINK_VERSION   11U
 
 #define BLE_LINK_MAGIC_TO_NRF 0xA5U
 #define BLE_LINK_MAGIC_TO_STM 0x5AU
@@ -84,7 +84,7 @@ enum {
     BLE_LINK_CMD_UPD_ARM = 10,    /* v9: Fn+Ctrl+U: Bluetooth updates may start for BLE_LINK_UPD_ARM_MS */
     BLE_LINK_CMD_STM_INFO = 11,   /* v9: data[1..2] = the STM32's Bank 2 boot tag CRC (u16), after each link start */
 };
-#define BLE_LINK_SLOTS 4U
+#define BLE_LINK_SLOTS 8U /* v11 (mouse fork): 8, upstream 4; at most 8 (one byte of bonded slots) */
 
 /* nRF52 -> STM32 frame type and status flags. Status data: flags, host LEDs, version, queue free,
  * slot, bonded slots, update state, staged (u32); v4: interval, latency, timeout (u16 LE each,

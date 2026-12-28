@@ -304,14 +304,14 @@
 <text x="174.0" y="705.0" font-size="12" text-anchor="middle" fill="#173a63">BT 3</text>
 <rect x="198.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
 <text x="218.0" y="705.0" font-size="12" text-anchor="middle" fill="#173a63">BT 4</text>
-<rect x="242.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
-<text x="262.0" y="705.0" font-size="12" text-anchor="middle" fill="#bbb">5</text>
-<rect x="286.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
-<text x="306.0" y="705.0" font-size="12" text-anchor="middle" fill="#bbb">6</text>
-<rect x="330.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
-<text x="350.0" y="705.0" font-size="12" text-anchor="middle" fill="#bbb">7</text>
-<rect x="374.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
-<text x="394.0" y="705.0" font-size="12" text-anchor="middle" fill="#bbb">8</text>
+<rect x="242.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="262.0" y="705.0" font-size="12" text-anchor="middle" fill="#173a63">BT 5</text>
+<rect x="286.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="306.0" y="705.0" font-size="12" text-anchor="middle" fill="#173a63">BT 6</text>
+<rect x="330.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="350.0" y="705.0" font-size="12" text-anchor="middle" fill="#173a63">BT 7</text>
+<rect x="374.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
+<text x="394.0" y="705.0" font-size="12" text-anchor="middle" fill="#173a63">BT 8</text>
 <rect x="418.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#fafafa" stroke="#c8c8c8"/>
 <text x="438.0" y="705.0" font-size="12" text-anchor="middle" fill="#bbb">9</text>
 <rect x="462.0" y="681.0" width="40.0" height="40.0" rx="4" fill="#cfe0f5" stroke="#c8c8c8"/>
@@ -444,9 +444,9 @@
 <rect x="333" y="909" width="14" height="14" rx="3" fill="#d3f0ec" stroke="#c8c8c8"/>
 <text x="353" y="920" font-size="12" fill="#222">Mode toggle</text>
 <text x="20" y="946" font-size="12" fill="#555">Hybrid only:</text>
-<text x="20" y="963" font-size="12" fill="#555">• Pair a slot: Fn + Ctrl + Q (blue blinks twice a second), then Fn + Ctrl + 1-4.</text>
+<text x="20" y="963" font-size="12" fill="#555">• Pair a slot: Fn + Ctrl + Q (blue blinks twice a second), then Fn + Ctrl + 1-8.</text>
 <text x="20" y="980" font-size="12" fill="#555">• Cancel pairing: Fn + Ctrl + X.</text>
-<text x="20" y="997" font-size="12" fill="#555">• Forget a slot: Fn + Ctrl + Q, then hold Fn + Ctrl + BS and press 1-4.</text>
+<text x="20" y="997" font-size="12" fill="#555">• Forget a slot: Fn + Ctrl + Q, then hold Fn + Ctrl + BS and press 1-8.</text>
 <text x="20" y="1014" font-size="12" fill="#555">• Forget all: Fn + Ctrl + Q, then hold Fn + Ctrl + BS and press Z.</text>
 <text x="20" y="1031" font-size="12" fill="#555">• Allow firmware updates over Bluetooth for 5 minutes: Fn + Ctrl + U (not on low batteries).</text>
 </svg>

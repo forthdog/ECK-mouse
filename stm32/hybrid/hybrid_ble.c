@@ -113,7 +113,7 @@ static uint16_t s_stage_crc;
 
 #include "hybrid_ble_fork.inc" /* mouse fork: mouse reports over Bluetooth, host switch stops */
 
-/* Host slot (1..4) and whether Bluetooth wins over a connected USB host (bit 8), kept in one
+/* Host slot (1..8) and whether Bluetooth wins over a connected USB host (bit 8), kept in one
  * EEPROM word past ECK's settings (all zero in the stock Hybrid EEPROM). Bits 16-18 held the
  * retired Bluetooth scan rate setting; written 0, which older firmware reads as its default. */
 #define SETTINGS_ADDR EEPROM_BLE_SETTINGS_ADDR

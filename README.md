@@ -4,7 +4,7 @@
 
 Open firmware for electrostatic-capacitive (Topre) keyboards built on the STM32L072. It runs on the keyboard's own controller and installs over USB: no soldering, no hardware changes.
 
-**ECK-mouse** is a fork of [ECK](https://github.com/jlpoltrack/ECK) with mouse keys, a mouse lock, key turbo and jiggle for the ANSI Hybrid, used on an HHKB Professional Hybrid Type-S, white (`PD-KB800WS`): [what it adds, its key layout and LED patterns](#this-fork-mouse-keys). Its keyboard firmware updates over USB only ([why](#bluetooth-updates-in-this-fork)).
+**ECK-mouse** is a fork of [ECK](https://github.com/jlpoltrack/ECK) with mouse keys, a mouse lock, key turbo, jiggle and eight Bluetooth slots for the ANSI Hybrid, used on an HHKB Professional Hybrid Type-S, white (`PD-KB800WS`): [what it adds, its key layout and LED patterns](#this-fork-mouse-keys). Its keyboard firmware updates over USB only ([why](#bluetooth-updates-in-this-fork)).
 
 ## Supported keyboards
 
@@ -25,7 +25,7 @@ Model numbers, what isn't supported (HHKB Pro 2, Studio) and why: [docs/models.m
 - **[Vial](docs/vial.md)** on every keyboard, no definition file needed: keymap, macros, tap dance, combos, key overrides, Caps Word, one-shot keys, QMK settings.
 - **[VIA](docs/via.md)** with the **HHKB Settings** menu (tap-hold, calibration, Rapid Trigger, LEDs): press Fn + Ctrl + V to switch to VIA mode until the next restart.
 - Mod-Tap and Layer-Tap, two base/Fn layer pairs, assignable LEDs, stock DIP switch behaviour on the HHKB.
-- **Hybrid:** Bluetooth LE with four host slots on Nordic's S132 SoftDevice ([`nrf52/`](nrf52/README.md)), the stock key combinations, VIA and Vial over Bluetooth ([VIA](docs/via.md)), firmware updates over Bluetooth for the nRF52 only in this fork ([why](#bluetooth-updates-in-this-fork)), and much lower battery drain ([below](#hybrid-battery-life)).
+- **Hybrid:** Bluetooth LE with eight host slots (upstream four) on Nordic's S132 SoftDevice ([`nrf52/`](nrf52/README.md)), the stock key combinations, VIA and Vial over Bluetooth ([VIA](docs/via.md)), firmware updates over Bluetooth for the nRF52 only in this fork ([why](#bluetooth-updates-in-this-fork)), and much lower battery drain ([below](#hybrid-battery-life)).
 
 Full feature list and day-to-day use: [docs/overview.md](docs/overview.md). Open work: [docs/deferred.md](docs/deferred.md).
 
@@ -104,7 +104,7 @@ Mouse fork: its own code sits in `*_fork.inc` / `*_fork.h` files beside the upst
 
 ## This fork: mouse keys
 
-This firmware is ECK with a mouse fork for the ANSI Hybrid: mouse keys, the mouse lock (with latch and auto click), mouse jiggle, key turbo, hold repeat (arrows, Page Up / Down, Backspace and Delete) and a Globe key. The fork's owner uses it on an **HHKB Professional Hybrid Type-S, white, ANSI (`PD-KB800WS`)**; every ANSI Hybrid runs the same `hybrid` build ([models](docs/models.md)). The default keymap (from claude.138) holds the mouse keys: Space is SpaceFn (tap Space, hold Fn), right Alt is Globe (right Alt outside Mac mode), and the Fn layer has the mouse keys, Lock on/off, key turbo and jiggle, with volume and Eject on Z X C V. Vial can change any of them (Mouse keys and User tabs); a keyboard that already holds a keymap keeps it until Vial's reset. Every rule and timing: [Vial](docs/vial.md). The stock pictures still apply: [layers](docs/layers.svg), [DIP switches](docs/dip-switches.svg), [LED patterns](docs/led-patterns.svg) (JIS: [layers](docs/layers-jis.svg), [DIP switches](docs/dip-switches-jis.svg); R3S: [LEDs](docs/r3s-leds.svg)).
+This firmware is ECK with a mouse fork for the ANSI Hybrid: mouse keys, the mouse lock (with latch and auto click), mouse jiggle, key turbo, hold repeat (arrows, Page Up / Down, Backspace and Delete), a Globe key, eight Bluetooth slots and a choice of chord key. The fork's owner uses it on an **HHKB Professional Hybrid Type-S, white, ANSI (`PD-KB800WS`)**; every ANSI Hybrid runs the same `hybrid` build ([models](docs/models.md)). The default keymap (from claude.138) holds the mouse keys: Space is SpaceFn (tap Space, hold Fn), right Alt is Globe (right Alt outside Mac mode), and the Fn layer has the mouse keys, Lock on/off, key turbo and jiggle, with volume and Eject on Z X C V. Vial can change any of them (Mouse keys and User tabs); a keyboard that already holds a keymap keeps it until Vial's reset. Every rule and timing: [Vial](docs/vial.md). The stock pictures still apply: [layers](docs/layers.svg), [DIP switches](docs/dip-switches.svg), [LED patterns](docs/led-patterns.svg) (JIS: [layers](docs/layers-jis.svg), [DIP switches](docs/dip-switches-jis.svg); R3S: [LEDs](docs/r3s-leds.svg)).
 
 **Space (SpaceFn, `LT1(KC_SPC)` in Vial)** is a hold-tap key: a tap types Space, a hold is Fn (layer 1, the mouse keys). How it decides:
 
@@ -127,9 +127,34 @@ The fork's LED patterns:
 
 **Mac users:** with ECK's IDs macOS treats the keyboard as a third-party keyboard, so some Apple-keyboard behaviour (such as Globe + arrow keys) is missing. If you need it, you can look into using Apple's USB and Bluetooth vendor and product IDs yourself as a special case, in your own build and at your own risk; this fork doesn't ship them or give their values.
 
-**Tested only on the owner's keyboard:** the mouse fork was developed and tested on one keyboard, the owner's `PD-KB800WS`, with a Mac, over USB and Bluetooth (up to claude.137). claude.138 was the first release with ECK's own IDs; claude.139's speed changes were tested on it in builds with other IDs (claude.137w5-w7), and the changes in claude.145 (hold repeat, the slow rate and the start-up LED) have run on it since as claude.140-144, also with other IDs. The release builds themselves, with ECK's IDs, have not been run on a keyboard. No other keyboard or model has run the fork; the **Tested** entries in the table at the top are upstream ECK's.
+**Tested only on the owner's keyboard:** the mouse fork was developed and tested on one keyboard, the owner's `PD-KB800WS`, with a Mac, over USB and Bluetooth (up to claude.137). claude.138 was the first release with ECK's own IDs; claude.139's speed changes were tested on it in builds with other IDs (claude.137w5-w7), and the changes in claude.145 (hold repeat, the slow rate and the start-up LED) have run on it since as claude.140-144, also with other IDs. The changes in claude.147 (eight slots, the right Alt as chord key) run on it as claude.146, with other IDs too; slots 6-8 have not been tried. The release builds themselves, with ECK's IDs, have not been run on a keyboard. No other keyboard or model has run the fork; the **Tested** entries in the table at the top are upstream ECK's.
 
 **Firmware updates need the chord** on the keyboard first (Fn + Ctrl + U, two orange blinks), over USB too: [updates](docs/hybrid-update.md#2-updating-eck).
+
+### Bluetooth slots and the chord key
+
+Since claude.147 the Hybrid remembers eight hosts (upstream ECK and PFU: four), one connected at a time:
+
+| Keys (hold Fn + the chord key) | What it does | LED |
+| --- | --- | --- |
+| 1-4 | Selects slot 1-4 | Blue blinks 1-4 times |
+| 5-8 | Selects slot 5-8 | Orange blinks once, then blue 1-4 times (slot 7: orange, blue × 3) |
+| 0 | USB while it is plugged in, else the last slot | Blue 1 s on USB |
+| Q, then 1-8 | Pairs that slot, as `HHKB-Hybrid_1` to `HHKB-Hybrid_8`; its old host is forgotten | Blue blinks while pairing |
+| Q, then Delete held + 1-8 (or Z) | Forgets that slot's host (or all) | Orange × 3 |
+
+The **chord key** is a VIA setting (Fn + Ctrl + V, then HHKB Settings → Chords → Chord key; load this release's `via.json`), saved on the keyboard. It applies to every chord these docs write as Fn + Ctrl:
+
+| Chord key | Chords | Taken from the host |
+| --- | --- | --- |
+| Ctrl (default, as PFU) | Fn + Ctrl + key | Ctrl + F1-F8 and F10 |
+| Left Alt | Fn + left Alt + key | Left Alt + F1-F8 and F10 |
+| Right Alt (new) | Fn + right Alt + key | Right Alt (in Mac mode Globe) + F1-F8 and F10 |
+
+- **With either Alt, press Fn first,** then Alt, then the key: the host then never sees the Alt (or Globe).
+- It goes by position, so the right Alt works whatever the keymap holds there, Globe included.
+- **Only the Fn key counts,** not Space held as Fn: Space + Ctrl + 1 stays Ctrl + F1.
+- **Slots 5-8 need this version on both chips.** Slots 1-4 keep their pairings. Back on an older version, slots 5-8 don't work and Right Alt reads as Ctrl.
 
 ### Mouse key settings
 
@@ -210,7 +235,7 @@ The fork's timers and ECK's, in one place (details: [Vial](docs/vial.md), [overv
 | Auto click | Starts with Fn + the latched button within 1 s of the latch |
 | Auto click and key turbo rate | Standard 28 per second (18 ms down, 18 ms up), slow 12 per second (42 ms down, 42 ms up; macOS's default key repeat is 12 per second too) |
 | Hold repeat | Starts after 250 ms held; 28 per second (18 / 18 ms), at the standard speed only |
-| Start-up LED | Over USB: blue 1 s. Over Bluetooth (batteries, USB just unplugged, or Bluetooth selected): blue blinks the slot number |
+| Start-up LED | Over USB: blue 1 s. Over Bluetooth (batteries, USB just unplugged, or Bluetooth selected): blue blinks the slot number (slots 5-8: orange once, then blue 1-4 times) |
 | Key turbo | Armed with no key pressed for 10 s: disarms (blue twice) |
 | Mouse jiggle | Moves the cursor 1 count right and back after 30 s without input |
 
@@ -220,7 +245,7 @@ Jiggle, auto click and key turbo count as key presses for the auto power-off whi
 
 The keyboard (STM32) firmware can't be updated over Bluetooth: use USB. The Bluetooth (nRF52) firmware still updates over Bluetooth with `hybrid_update.py nrf --bluetooth`, but not from the web flasher, whose **Update over Bluetooth** does the STM32 first and stops there.
 
-- **Why:** a Bluetooth update stages the new STM32 image in Bank 1, above the boot stub and below the install header at `0x0800FF80`, which leaves room for 61,312 bytes (`STAGE_MAX` = `0xEF80`, `stm32/hybrid/bank1_stage.h`). The boot stub then copies it to Bank 2. With the mouse fork the STM32 image is about 63,000 bytes, over that limit by about 1.7 KB. Over USB, ST's DFU loader writes Bank 2 directly, which has room for the whole image.
+- **Why:** a Bluetooth update stages the new STM32 image in Bank 1, above the boot stub and below the install header at `0x0800FF80`, which leaves room for 61,312 bytes (`STAGE_MAX` = `0xEF80`, `stm32/hybrid/bank1_stage.h`). The boot stub then copies it to Bank 2. With the mouse fork the STM32 image is about 63,000 bytes, over that limit by about 1.8 KB. Over USB, ST's DFU loader writes Bank 2 directly, which has room for the whole image.
 - **What you see:** `hybrid_update.py stm32 --bluetooth` stops with "the STM32 image is N bytes; Bluetooth staging holds 61312", and the web flasher's **Update over Bluetooth** with "the keyboard firmware is N bytes; Bluetooth updates hold 61312". Nothing is written, and the keyboard keeps its firmware (the web flasher then skips the nRF52 too).
 - **What to do:** plug in USB, press Fn + Ctrl + U, then `hybrid_update.py stm32 build/hybrid/eck_hybrid.hfb` (or the web flasher's USB update).
 - **Not a fix:** the limit is set by the boot stub that keyboards already have installed (it reads `STAGE_MAX` and the header at `0x0800FF80`), so raising it would need a new boot stub on every keyboard and less space for it. Bluetooth updates for the STM32 would come back only if the image shrinks below 61,312 bytes.

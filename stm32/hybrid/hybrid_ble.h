@@ -12,7 +12,7 @@ bool hybrid_ble_battery(uint8_t percent);
 /* Queue the nRF52 power-off; false if the queue is full (retry). Done once it was sent. */
 bool hybrid_ble_power_off(void);
 bool hybrid_ble_power_off_done(void);
-/* Bluetooth host slot 1..4 in use. */
+/* Bluetooth host slot 1..8 in use. */
 uint8_t hybrid_ble_slot(void);
 /* True while key reports go to Bluetooth (no USB host, or Bluetooth selected). */
 bool hybrid_ble_transport_active(void);

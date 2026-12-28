@@ -279,8 +279,9 @@ static void off_begin(TickType_t now, uint16_t orange_ms) {
 /* Manual p.12: a light press blinks the Bluetooth slot number, or lights 1 s on USB. */
 void hybrid_power_show_slot(void) {
     if (hybrid_ble_transport_active()) {
-        pwr_blink_start(&s_blue, hybrid_ble_slot(), SLOT_BLINK_HALF);
+        pwr_slot_blink_start(&s_blue, &s_orange, &s_blue_wait, hybrid_ble_slot(), SLOT_BLINK_HALF); /* mouse fork */
     } else {
+        if (s_blue_wait) pwr_slot_blink_start(&s_blue, &s_orange, &s_blue_wait, 1, SLOT_BLINK_HALF); /* mouse fork: ends slots 5-8's orange */
         pwr_blink_start(&s_blue, 1, USB_FLASH_STEPS);
     }
 }
@@ -311,7 +312,7 @@ static void step(TickType_t now, bool usb) {
         pwr_blink_start(&s_orange, 5, 2U); /* 0.2 s phases: unlike the battery and forget patterns */
     }
     s_warn_on = pwr_warn_step(&s_warn, level, s_state == ST_ON && !usb && hybrid_ble_transport_active());
-    s_blue_on = pwr_blink_step(&s_blue);
+    s_blue_on = pwr_slot_blink_step(&s_blue, &s_blue_wait); /* mouse fork */
     s_orange_on = pwr_blink_step(&s_orange);
 }
 

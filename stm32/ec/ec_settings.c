@@ -210,8 +210,8 @@ void eck_calibration_save_to_eeprom(void) {
                 (s_custom_calibration ? 8 : 0) |
                 ((s_debug_flags & DEBUG_FLAG_TOPRE) ? 16 : 0) |
                 ((s_system & 1) << 5);
-#ifdef BOARD_CHORD_KEY /* bit 6 held v1's LED 0 mode: read back from version 2 records only */
-    cal.flags |= (uint8_t)((s_chord_key & 1) << 6);
+#ifdef BOARD_CHORD_KEY /* bits 6-7 (7: mouse fork) held v1's LED 0 mode: read back from version 2 records only */
+    cal.flags |= (uint8_t)((s_chord_key & 3) << 6);
 #endif
 
     for (uint8_t c = 0; c < MATRIX_COLS; c++) {
@@ -305,7 +305,8 @@ void eck_calibration_load(void) {
         s_system = (cal->flags >> 5) & 1;
         if (cal->version >= 2) {
 #ifdef BOARD_CHORD_KEY
-            s_chord_key = (cal->flags >> 6) & 1;
+            s_chord_key = (cal->flags >> 6) & 3;
+            if (s_chord_key > 2) s_chord_key = 0;
 #endif
             uint8_t led0 = cal->led_modes & 0x0F, led1 = cal->led_modes >> 4;
             s_led_mode[0] = led0 <= ECK_LED_MODE_MAX ? led0 : k_led_default[0];
@@ -566,7 +567,7 @@ void eck_set_system(uint8_t system) {
 #ifdef BOARD_CHORD_KEY
 uint8_t eck_get_chord_key(void) { return s_chord_key; }
 void eck_set_chord_key(uint8_t key) {
-    if (key <= 1 && s_chord_key != key) { s_chord_key = key; eck_settings_mark_dirty(); }
+    if (key <= 2 && s_chord_key != key) { s_chord_key = key; eck_settings_mark_dirty(); }
 }
 #endif
 

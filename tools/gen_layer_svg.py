@@ -111,8 +111,8 @@ def group(code):
 
 def chords(pos):
     """Chords by key position, whatever the keymap holds: flat index -> (label, group)."""
-    c = {pos["1"]: ("BT 1", "link"), pos["1"] + 1: ("BT 2", "link"), pos["1"] + 2: ("BT 3", "link"),
-         pos["4"]: ("BT 4", "link"), pos["0"]: ("USB", "link"), pos["Q"]: ("Pairing", "pair"),
+    c = {p: (f"BT {p - pos['1'] + 1}", "link") for p in range(pos["1"], pos["8"] + 1)}  # mouse fork: 8 slots
+    c |= {pos["0"]: ("USB", "link"), pos["Q"]: ("Pairing", "pair"),
          pos["X"]: ("Cancel", "pair"), pos["U"]: ("Allow\nupdate", "link"), pos["Z"]: ("Forget\nall", "pair"), pos["DEL"]: ("Forget", "pair"),
          pos["W"]: ("Win/\nMac", "mode"), pos["V"]: ("VIA\nmode", "mode"), pos["CTRL"]: ("Ctrl", "hold"),
          pos["FN"]: ("Fn", "fn")}
@@ -142,9 +142,9 @@ def notes(delete):
             + ([] if delete == "BS" else ["Mouse fork: Space is SpaceFn (tap Space, hold Fn); Globe is right Alt outside Mac mode."]),
             ([] if delete == "BS" else ["Mouse fork: what the mouse keys, lock, turbo and jiggle do: docs/mouse-layout.svg."]),
             ["Hybrid only:",
-             "• Pair a slot: Fn + Ctrl + Q (blue blinks twice a second), then Fn + Ctrl + 1-4.",
+             "• Pair a slot: Fn + Ctrl + Q (blue blinks twice a second), then Fn + Ctrl + 1-8.",
              "• Cancel pairing: Fn + Ctrl + X.",
-             f"• Forget a slot: Fn + Ctrl + Q, then hold Fn + Ctrl + {delete} and press 1-4.",
+             f"• Forget a slot: Fn + Ctrl + Q, then hold Fn + Ctrl + {delete} and press 1-8.",
              f"• Forget all: Fn + Ctrl + Q, then hold Fn + Ctrl + {delete} and press Z.",
              "• Allow firmware updates over Bluetooth for 5 minutes: Fn + Ctrl + U (not on low batteries)."]]
 # DIP switches (docs/config.md), read at power-on: (switch, OFF, ON)
@@ -313,15 +313,15 @@ def blinks(n, half):
 
 SPAN = 3000  # ms drawn per row
 LEDS = [(BLUE, [("Turning on", "Lit while the power switch is held, then 1 s", [(0, 1000)]),
-                ("Bluetooth slot 1-4", "Fn + Ctrl + 1-4, or a light press of the switch: 1-4 blinks (4 shown)", blinks(4, 300)),
+                ("Bluetooth slot 1-4", "Fn + Ctrl + 1-4, or a light press of the switch: 1-4 blinks (4 shown); 5-8: orange once first", blinks(4, 300)),
                 ("USB", "Fn + Ctrl + 0, or a light press of the switch on USB", [(0, 1000)]),
                 ("Pairing standby", "After Fn + Ctrl + Q, up to 10 min", blinks(6, 250)),
-                ("Pairing", "After Fn + Ctrl + 1-4 in standby, or while the host shows a passkey", blinks(12, 125)),
+                ("Pairing", "After Fn + Ctrl + 1-8 in standby, or while the host shows a passkey", blinks(12, 125)),
                 ("Pairing cancelled", "Fn + Ctrl + X", [(0, 1000)]),
                 ("Win / Mac", "Fn + Ctrl + W: 1 blink Win (or HHK), 2 blinks Mac (Mac shown)", blinks(2, 300)),
                 ("VIA mode", "Fn + Ctrl + V: 2 blinks into VIA mode, 1 back to Vial (VIA shown)", blinks(2, 300))]),
         (ORANGE, [("Turning off", "Power switch held 2 s", [(0, 1000)]),
-                  ("Pairings forgotten", "Fn + Ctrl + Q, then Fn + Ctrl + Delete + 1-4 or Z: always 3 blinks", blinks(3, 300)),
+                  ("Pairings forgotten", "Fn + Ctrl + Q, then Fn + Ctrl + Delete + 1-8 or Z: always 3 blinks", blinks(3, 300)),
                   ("Host forgot keyboard", "5 quick blinks: the slot's host rejected its pairing; pair the slot again", blinks(5, 200)),
                   ("Batteries low", "One blink every ~33 s (on batteries, using Bluetooth)", blinks(1, 600)),
                   ("Replace batteries", "Two blinks every ~16.5 s (on batteries, using Bluetooth)", blinks(2, 600)),

@@ -7,6 +7,7 @@
 enum {
     POS_1 = 1,
     POS_4 = 4,
+    POS_8 = 8, /* mouse fork: the last Bluetooth slot */
     POS_0 = 10,
     POS_DEL = 14, /* top-right BS: the ANSI Delete key's place */
     POS_Q = 16,
@@ -36,6 +37,7 @@ enum {
 enum {
     POS_1 = 1,
     POS_4 = 4,
+    POS_8 = 8, /* mouse fork: the last Bluetooth slot */
     POS_0 = 10,
     POS_Q = 16,
     POS_W = 17,

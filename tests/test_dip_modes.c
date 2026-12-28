@@ -176,6 +176,27 @@ int main(void) {
     assert(hhkb_fn_held() && key(POS_LALT, true) && hhkb_chord_mod_held());
     assert(key(POS_LALT, false));
     key(POS_LGUI, false);
+    // Chord key right Alt (mouse fork): by its position, SW5 or not; the left Alt is an ordinary key.
+    chord_key = 2;
+    for (int sw5 = 0; sw5 < 2; sw5++) {
+        boot(sw5 ? SW(5) : 0);
+        key(POS_FN, true);
+        assert(!key(POS_LALT, true) && !hhkb_chord_mod_held() && !key(POS_W, true) && !key(POS_W, false));
+        assert(!key(POS_LALT, false));
+        assert(!key(POS_CTRL, true) && !hhkb_chord_mod_held() && !key(POS_CTRL, false));
+        assert(key(POS_RALT, true) && hhkb_chord_mod_held());
+        assert(key(POS_W, true) && key(POS_W, false));
+        assert(key(POS_RALT, false)); /* the host never saw it */
+        assert(key(POS_RALT, true) && dip_modes_take_withheld(&r, &c) && r * 15 + c == POS_RALT);
+        assert(!key(POS_RALT, false));
+        key(POS_FN, false);
+        // Before Fn it reaches the host, and still counts for the chord.
+        assert(!key(POS_RALT, true));
+        key(POS_FN, true);
+        assert(hhkb_chord_mod_held() && key(POS_W, true) && key(POS_W, false));
+        key(POS_FN, false);
+        assert(!key(POS_RALT, false));
+    }
     chord_key = 0;
 #ifdef VIAL_ENABLE
     // Fn+Ctrl+V toggles VIA mode and is swallowed; V alone or with Fn only passes through.
