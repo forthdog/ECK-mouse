@@ -47,11 +47,10 @@ bool pwr_repeats_stop(uint8_t level, bool usb_power);
  * which only turns it off) */
 bool pwr_boot_shows_slot(bool usb_power, bool cold, bool prefer_ble);
 
-/* ---- Slot number on the LEDs (stepped every 100 ms) ----
- * Slots 1-4: blue blinks n times. Slots 5-8: one orange blink, then blue n - 4 times. *wait: steps
- * until blue starts (it stays busy, dark). */
-void pwr_slot_blink_start(pwr_blink_t *blue, pwr_blink_t *orange, uint8_t *wait, uint8_t slot, uint8_t half_steps);
-/* Blue's step; pwr_blink_step after the wait */
-bool pwr_slot_blink_step(pwr_blink_t *blue, uint8_t *wait);
+/* ---- Slot number on the LEDs ----
+ * Slots 1-4: blue blinks n times. Slots 5-8: one orange blink, then blue n - 4 times: blue's first
+ * blink runs under the orange, which wins in pwr_leds_overlay (both step together). Any other
+ * slot ends an orange pattern's last blink, which would read as slots 5-8's. */
+void pwr_slot_blink_start(pwr_blink_t *blue, pwr_blink_t *orange, uint8_t slot, uint8_t half_steps);
 
 #endif /* HYBRID_POWER_LOGIC_FORK_H */

@@ -11,7 +11,6 @@
 #include "turbo.h"
 
 static TickType_t s_unlinked_at; /* last time linked, start-up, or the last key while pairing */
-static uint8_t s_blue_wait;       /* slots 5-8: blue waits for the orange blink (pwr_slot_blink_start) */
 static uint32_t s_full_off_left; /* key wake until this long asleep, then off */
 static bool s_blinked;           /* a blink above was running at the last LED update */
 
@@ -48,7 +47,7 @@ static bool fork_full_off(uint32_t lines) {
 static void fork_boot_leds(void) {
     if (!pwr_boot_shows_slot(s_boot_usb, s_cold, hid_alt_preferred())) return;
     hybrid_ble_boot_flash_skip();
-    pwr_slot_blink_start(&s_blue, &s_orange, &s_blue_wait, hybrid_ble_slot(), SLOT_BLINK_HALF);
+    pwr_slot_blink_start(&s_blue, &s_orange, hybrid_ble_slot(), SLOT_BLINK_HALF);
 }
 
 /* step(): at 5 % on batteries jiggle, auto click and key turbo stop (no flashes) */

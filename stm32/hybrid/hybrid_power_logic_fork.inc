@@ -41,18 +41,12 @@ bool pwr_leds_overlay(const pwr_leds_t *s, bool *was_busy, bool *blue, bool *ora
     return ended;
 }
 
-void pwr_slot_blink_start(pwr_blink_t *blue, pwr_blink_t *orange, uint8_t *wait, uint8_t slot, uint8_t half_steps) {
-    if (*wait) pwr_blink_start(orange, 0, half_steps); /* another slot chosen during the orange */
-    bool high = slot > 4;
-    *wait = high ? (uint8_t)(2U * half_steps) : 0U;
-    if (high) pwr_blink_start(orange, 1, half_steps);
-    pwr_blink_start(blue, high ? (uint8_t)(slot - 4U) : slot, half_steps);
-}
-
-bool pwr_slot_blink_step(pwr_blink_t *blue, uint8_t *wait) {
-    if (*wait) {
-        (*wait)--;
-        return false;
+void pwr_slot_blink_start(pwr_blink_t *blue, pwr_blink_t *orange, uint8_t slot, uint8_t half_steps) {
+    if (slot > 4) {
+        pwr_blink_start(orange, 1, half_steps);
+        slot -= 3; /* the first under the orange */
+    } else if (orange->toggles <= 2) {
+        orange->toggles = 0;
     }
-    return pwr_blink_step(blue);
+    pwr_blink_start(blue, slot, half_steps);
 }

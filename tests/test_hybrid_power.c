@@ -296,33 +296,65 @@ static void test_boot_leds(void) {
     assert(pwr_boot_shows_slot(true, true, true));
 }
 
-/* Mouse fork: slots 1-4 blink blue n times, 5-8 orange once, then blue n - 4 times; orange and blue
- * never at once, and blue stays busy through the orange */
-static void test_slot_blink(void) {
-    pwr_blink_t blue = {0}, orange = {0};
-    uint8_t wait = 0;
-    for (uint8_t slot = 1; slot <= 8; slot++) {
-        pwr_slot_blink_start(&blue, &orange, &wait, slot, 3);
-        char seq[40] = {0}, want[40] = {0};
-        for (int i = 0; i < 39; i++) {
-            bool busy = pwr_blink_busy(&blue);
-            bool b = pwr_slot_blink_step(&blue, &wait), o = pwr_blink_step(&orange);
-            assert(!(b && o) && (busy || (!b && !o)));
-            seq[i] = b ? 'b' : o ? 'o' : '.';
-            want[i] = '.';
-        }
-        int n = slot > 4 ? slot - 4 : slot, at = slot > 4 ? 6 : 0;
-        if (slot > 4) memcpy(want, "ooo", 3);
-        for (int k = 0; k < n; k++) memcpy(&want[at + 6 * k], "bbb", 3);
-        assert(!strcmp(seq, want));
-        assert(!pwr_blink_busy(&blue) && !pwr_blink_busy(&orange) && !wait);
+/* The LEDs as shown (pwr_leds_overlay), one step per character */
+static void slot_seq(pwr_blink_t *blue, pwr_blink_t *orange, char *seq, int steps) {
+    bool was = false;
+    for (int i = 0; i < steps; i++) {
+        pwr_leds_t l = {0};
+        l.blue_on = pwr_blink_step(blue);
+        l.orange_on = pwr_blink_step(orange);
+        l.blue_busy = pwr_blink_busy(blue);
+        l.orange_busy = pwr_blink_busy(orange);
+        bool b = false, o = false;
+        (void)pwr_leds_overlay(&l, &was, &b, &o);
+        assert(!(b && o));
+        seq[i] = b ? 'b' : o ? 'o' : '.';
     }
-    // Slot 2 chosen during slot 7's orange: the orange ends, blue blinks twice.
-    pwr_slot_blink_start(&blue, &orange, &wait, 7, 3);
-    (void)pwr_slot_blink_step(&blue, &wait);
-    assert(pwr_blink_step(&orange));
-    pwr_slot_blink_start(&blue, &orange, &wait, 2, 3);
-    assert(!pwr_blink_step(&orange) && !wait && count_blinks(&blue, 50) == 2);
+    seq[steps] = 0;
+}
+
+/* Mouse fork: slots 1-4 blink blue n times, 5-8 orange once, then blue n - 4 times */
+static void test_slot_blink(void) {
+    static const char *const want[8] = {
+        "bbb...........................", "bbb...bbb.....................", "bbb...bbb...bbb...............",
+        "bbb...bbb...bbb...bbb.........", "ooo...bbb.....................", "ooo...bbb...bbb...............",
+        "ooo...bbb...bbb...bbb.........", "ooo...bbb...bbb...bbb...bbb..."};
+    char seq[40];
+    for (uint8_t slot = 1; slot <= 8; slot++) {
+        pwr_blink_t blue = {0}, orange = {0};
+        pwr_slot_blink_start(&blue, &orange, slot, 3);
+        slot_seq(&blue, &orange, seq, 30);
+        assert(!strcmp(seq, want[slot - 1]));
+        assert(!pwr_blink_busy(&blue) && !pwr_blink_busy(&orange));
+    }
+    // Every slot chosen at any step of any other slot's blinks shows as if chosen alone.
+    for (uint8_t from = 1; from <= 8; from++) {
+        for (uint8_t to = 1; to <= 8; to++) {
+            for (int at = 1; at < 30; at++) {
+                pwr_blink_t blue = {0}, orange = {0};
+                pwr_slot_blink_start(&blue, &orange, from, 3);
+                slot_seq(&blue, &orange, seq, at);
+                pwr_slot_blink_start(&blue, &orange, to, 3);
+                slot_seq(&blue, &orange, seq, 30);
+                assert(!strcmp(seq, want[to - 1]));
+            }
+        }
+    }
+    // USB (blue 1 s) chosen during slot 7's orange: blue at once.
+    pwr_blink_t blue = {0}, orange = {0};
+    pwr_slot_blink_start(&blue, &orange, 7, 3);
+    slot_seq(&blue, &orange, seq, 2);
+    pwr_slot_blink_start(&blue, &orange, 1, 10);
+    slot_seq(&blue, &orange, seq, 12);
+    assert(!strcmp(seq, "bbbbbbbbbb.."));
+    // The forget pattern (3 orange blinks) runs on over slot 2's blue; only its last blink ends.
+    pwr_blink_start(&orange, 3, 3);
+    pwr_slot_blink_start(&blue, &orange, 2, 3);
+    slot_seq(&blue, &orange, seq, 13);
+    assert(!strcmp(seq, "ooo...ooo...o"));
+    pwr_slot_blink_start(&blue, &orange, 2, 3);
+    slot_seq(&blue, &orange, seq, 12);
+    assert(!strcmp(seq, "bbb...bbb..."));
 }
 
 int main(void) {
