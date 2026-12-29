@@ -80,7 +80,14 @@ bool macros_process_key(uint32_t key, bool pressed) { (void)key; (void)pressed; 
 bool oneshot_process_event(uint32_t key, bool pressed) { (void)key; (void)pressed; return false; }
 void oneshot_on_key_press(uint32_t key) { (void)key; }
 void oneshot_on_key_release(void) {}
-bool hold_tap_process_event(uint8_t row, uint8_t col, uint32_t key, bool pressed) { (void)row; (void)col; (void)key; (void)pressed; return false; }
+static bool s_quick_tap; /* a hold-tap's press is its quick tap, as hold_tap.c sends it */
+bool hold_tap_process_event(uint8_t row, uint8_t col, uint32_t key, bool pressed) {
+    (void)row; (void)col;
+    if (!s_quick_tap || (key & 0xFF000000) != KIND_HT) return false;
+    keyboard_hold_repeat((uint8_t)key, pressed);
+    keyboard_send_key((uint8_t)key, pressed);
+    return true;
+}
 void hold_tap_permissive_resolve(uint8_t row, uint8_t col) { (void)row; (void)col; }
 
 QueueHandle_t matrix_queue;
@@ -1042,6 +1049,53 @@ int main(void) {
     HR_RUN(H, H + 286);
     assert(s_key_events == events + 2);
     release(POS_K);
+    /* SpaceFn's quick tap: Space repeats as they do; let go it is up; Ctrl held or slow: the host's */
+    H += 2000;
+    s_quick_tap = true;
+    base[POS_K] = HT(1, HID_KEY_SPACE);
+    at(H);
+    events = s_key_events;
+    press(POS_K);
+    HR_RUN(H, H + 268);
+    assert(s_down[HID_KEY_SPACE] && s_key_events == events + 1);
+    HR_RUN(H + 268, H + 250 + 360);
+    assert(s_key_events == events + 20);
+    release(POS_K);
+    assert(!s_down[HID_KEY_SPACE] && !s_hr_key);
+    events = s_key_events;
+    HR_RUN(H + 610, H + 1500);
+    assert(s_key_events == events);
+    H += 2000;
+    at(H);
+    press(POS_K); /* another key: back down, and over */
+    HR_RUN(H, H + 270);
+    assert(!s_down[HID_KEY_SPACE]);
+    base[POS_J] = HID_KEY_J;
+    press(POS_J);
+    assert(s_down[HID_KEY_SPACE] && s_down[HID_KEY_J] && !s_hr_key);
+    release(POS_J);
+    release(POS_K);
+    assert(!s_down[HID_KEY_SPACE]);
+    press(POS_CTRL);
+    press(POS_K);
+    assert(!s_hr_key && s_down[HID_KEY_SPACE]);
+    release(POS_K);
+    release(POS_CTRL);
+    mousekey_slow_toggle(H + 300);
+    press(POS_K);
+    assert(!s_hr_key && s_down[HID_KEY_SPACE]);
+    release(POS_K);
+    mousekey_slow_toggle(H + 300);
+    base[POS_K] = HT(1, HID_KEY_J); /* only Space */
+    press(POS_K);
+    assert(!s_hr_key && s_down[HID_KEY_J]);
+    release(POS_K);
+    s_quick_tap = false;
+    base[POS_K] = HID_KEY_SPACE; /* a plain Space key: left alone */
+    press(POS_K);
+    assert(!s_hr_key && s_down[HID_KEY_SPACE]);
+    release(POS_K);
+    puts("keyboard hold repeat: SpaceFn tapped then held repeats Space; a plain Space and other hold-taps don't");
     puts("keyboard hold repeat: arrows, Page Up / Down, Backspace and Delete after 250 ms; Shift and Fn keep it, other keys, Ctrl and no host end it; off while slow (Fn+A)");
     return 0;
 }

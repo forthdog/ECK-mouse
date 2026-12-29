@@ -290,7 +290,9 @@ static bool fork_press(uint8_t row, uint8_t col, uint32_t *keyp) {
  * let go. The slow speed (Fn+A) is its off switch: the host repeats the key (Fn+A while it runs is
  * another key, which ends it). Shift and Fn may come and go meanwhile; any other key pressed ends
  * it (that key held again starts it), and with Cmd, Ctrl, Option or Globe held it doesn't start:
- * those are left to the host's own repeat. No other setting and no LED. ---- */
+ * those are left to the host's own repeat. No other setting and no LED.
+ * Space too, but only as SpaceFn's quick tap (tapped, then held; owner, 2026-12-29): held at once it
+ * is Fn, and a plain Space key is left alone. ---- */
 #define HOLD_REPEAT_MS 250U
 static uint8_t s_hr_key;     /* HID code held, 0: none */
 static bool s_hr_down;       /* the host has it down */
@@ -309,19 +311,30 @@ static void hold_repeat_send(bool down) {
     usb_process_key(s_hr_key, down);
 }
 
-/* An ordinary key about to be sent (process_matrix_action, step 9: after key overrides, tap dances
- * and the rest, so what repeats is what the host got). Let go between two presses, the key is up
- * already and its own release changes nothing */
-static void hold_repeat_key(uint32_t key, bool pressed) {
-    if (!pressed) {
-        if (key == s_hr_key) s_hr_key = 0;
-        return;
-    }
-    if (!hold_repeat_ok(key) || mousekey_slow() || lock_shortcut_mods() || !mousekey_host_awake()) return;
+static void hold_repeat_start(uint32_t key) {
+    if (mousekey_slow() || lock_shortcut_mods() || !mousekey_host_awake()) return;
     s_hr_key = (uint8_t)key;
     s_hr_down = true;
     s_hr_on = false;
     s_hr_at = xTaskGetTickCount();
+}
+
+/* An ordinary key about to be sent (process_matrix_action, step 9: after key overrides, tap dances
+ * and the rest, so what repeats is what the host got). Let go between two presses, the key is up
+ * already and its own release changes nothing */
+static void hold_repeat_key(uint32_t key, bool pressed) {
+    if (pressed) {
+        if (hold_repeat_ok(key)) hold_repeat_start(key);
+    } else if (key == s_hr_key) {
+        s_hr_key = 0;
+    }
+}
+
+/* A hold-tap's quick tap (keys/hold_tap.c), about to send its tap key: Space */
+void keyboard_hold_repeat(uint8_t keycode, bool pressed) {
+    if (keycode != HID_KEY_SPACE) return;
+    if (pressed) hold_repeat_start(keycode);
+    else if (keycode == s_hr_key) s_hr_key = 0;
 }
 
 /* Before a key press is handled: it ends the repeat, unless it is Shift or Fn. The held key goes

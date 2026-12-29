@@ -32,6 +32,7 @@ __attribute__((weak)) uint16_t hold_tap_config_value(uint8_t id) {
 
 extern void keyboard_send_key(uint16_t keycode, bool pressed);
 extern void keyboard_send_modifiers(uint8_t mod_mask, bool pressed);
+extern void keyboard_hold_repeat(uint8_t keycode, bool pressed); /* mouse fork: app/keyboard_fork.inc */
 extern void oneshot_send_lazy_mods(void);
 extern void oneshot_on_tap_key(void);
 
@@ -141,6 +142,7 @@ bool hold_tap_process_event(uint8_t row, uint8_t col, uint32_t key, bool pressed
                                                  .state = HT_STATE_REPEAT};
                     uint8_t kc = key & 0xFF;
                     oneshot_send_lazy_mods();
+                    keyboard_hold_repeat(kc, true); /* mouse fork */
                     keyboard_send_key(kc, true);
                     return true;
                 }
@@ -168,6 +170,7 @@ bool hold_tap_process_event(uint8_t row, uint8_t col, uint32_t key, bool pressed
                 uint8_t kc = ht_trackers[i].keycode & 0xFF;
 
                 if (ht_trackers[i].state == HT_STATE_REPEAT) {
+                    keyboard_hold_repeat(kc, false); /* mouse fork */
                     keyboard_send_key(kc, false);
                     oneshot_on_tap_key();
                     s_last_release.valid = false;

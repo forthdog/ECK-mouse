@@ -51,6 +51,8 @@ void keyboard_send_modifiers(uint8_t mod_mask, bool pressed) {
     }
 }
 
+static int s_hold_repeat; /* keyboard_hold_repeat: +1 pressed, back at the release */
+void keyboard_hold_repeat(uint8_t keycode, bool pressed) { (void)keycode; s_hold_repeat += pressed ? 1 : -1; }
 void oneshot_send_lazy_mods(void) {}
 void oneshot_on_tap_key(void) {}
 uint32_t hook_map_key(uint8_t row, uint8_t col, uint32_t key) { (void)row; (void)col; return key; }
@@ -220,6 +222,7 @@ static void test_hold_tap_quick_tap_repeat(void) {
     assert(s_recorded_keys[0].keycode == K_A && s_recorded_keys[0].pressed == true);
     assert(s_recorded_keys[1].keycode == K_A && s_recorded_keys[1].pressed == false);
     assert(s_recorded_mods_count == 0);
+    assert(s_hold_repeat == 0);
 
     // 2. Quick double tap: press again at t=230 (80ms after release <= QUICK_TAP_TERM 150ms)
     g_mock_ticks = 230;
@@ -229,6 +232,7 @@ static void test_hold_tap_quick_tap_repeat(void) {
     assert(s_recorded_keys_count == 3);
     assert(s_recorded_keys[2].keycode == K_A && s_recorded_keys[2].pressed == true);
     assert(s_recorded_mods_count == 0);
+    assert(s_hold_repeat == 1);
 
     // Advance time past tapping term to t=500: should NOT become a modifier!
     g_mock_ticks = 500;
@@ -241,6 +245,7 @@ static void test_hold_tap_quick_tap_repeat(void) {
     assert(s_recorded_keys_count == 4);
     assert(s_recorded_keys[3].keycode == K_A && s_recorded_keys[3].pressed == false);
     assert(s_recorded_mods_count == 0);
+    assert(s_hold_repeat == 0);
 
     printf("  ✔ test_hold_tap_quick_tap_repeat passed\n");
 }

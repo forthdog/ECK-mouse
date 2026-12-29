@@ -161,7 +161,8 @@ def fn_panel(oy):
         "Globe (right Alt, Mac mode only; right Alt in Win and HHK mode): a tap does what macOS's Globe key does; "
         "held, the Fn layer's arrows ([ ; ' /) work without Fn.",
         "Hold repeat: an arrow, Page Up, Page Down, Backspace or Delete held for 250 ms repeats at 28 per second, "
-        "at the standard speed only (Fn + A switches it off), and not with Cmd, Ctrl, Option or Globe held.",
+        "at the standard speed only (Fn + A switches it off), and not with Cmd, Ctrl, Option or Globe held. "
+        "Space too, tapped and then held again at once.",
         "Layers 2 and 3 (System 2) hold the same keys."])
 
 
